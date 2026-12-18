@@ -108,6 +108,7 @@ a{color:inherit}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .choice{flex:1 1 90px;min-height:88px;border-radius:24px;background:#fff;font-size:40px;font-weight:900;box-shadow:0 6px 0 rgba(42,34,96,.14);display:flex;align-items:center;justify-content:center;padding:0 10px}
 .choice:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(42,34,96,.14)}
+.choice.word{font-size:24px}
 .choice.right{background:var(--green);color:#fff}
 .choice.wrong{background:#ffd9dd;color:#c23;opacity:.6}
 .answers.mode-choice .choice:only-child{flex-basis:100%}
@@ -193,6 +194,41 @@ a{color:inherit}
 .tri{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:14px 26px 12px;background:#fff;border-radius:18px;font-size:30px;font-weight:900}
 .tri .t{font-size:34px;color:var(--pink)}
 .tri i{font-style:normal;color:var(--muted);margin:0 8px}
+.shape{width:96px;height:96px;filter:drop-shadow(0 4px 0 rgba(42,34,96,.15))}
+.choice .shape{width:70px;height:70px}
+.ribbons{display:flex;flex-direction:column;gap:14px;width:min(100%,520px);padding:16px;background:#fff;border-radius:20px;border-left:6px solid var(--ink)}
+.ribbon{display:flex;flex-direction:column;gap:4px}.ribbon small{font-weight:900;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:1px}
+.ribbon i{display:block;height:30px;border-radius:0 15px 15px 0}
+.ruler{width:min(100%,520px)}
+.clock{width:200px;height:200px;filter:drop-shadow(0 6px 0 rgba(42,34,96,.12))}
+.scale{display:inline-flex;flex-direction:column;align-items:center;width:min(100%,300px)}
+.scale .pans{display:flex;justify-content:space-between;width:100%;gap:20px}
+.scale .pans span{flex:1;min-height:56px;display:flex;align-items:flex-end;justify-content:center;flex-wrap:wrap;font-size:34px;line-height:1;padding:0 6px 6px;border-bottom:6px solid var(--purple);border-radius:0 0 40px 40px}
+.scale .beam{width:100%;height:8px;background:var(--ink);border-radius:4px;margin-top:6px}
+.scale .post{width:10px;height:44px;background:var(--ink);border-radius:0 0 4px 4px;position:relative}
+.scale .post::after{content:'';position:absolute;left:-26px;bottom:-8px;width:62px;height:12px;border-radius:6px;background:var(--ink)}
+.scale .pans .q{font-size:30px;padding:4px 10px}
+.rectpic{width:100%;height:auto}
+.magic{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);gap:6px;padding:10px;background:var(--purple);border-radius:20px}
+.magic span{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;font-size:32px;font-weight:900}
+.magic .q{font-size:30px;padding:2px 8px}
+.sheetwrap[hidden]{display:none}
+.sheetwrap{position:fixed;inset:0;z-index:40;background:rgba(42,34,96,.45);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.sheetwrap{align-items:center}}
+.vsheet{width:min(100%,520px);max-height:90dvh;overflow:auto;background:var(--bg1);border-radius:28px 28px 0 0;padding:16px 18px calc(var(--sb) + 20px)}
+@media (min-width:700px){.vsheet{border-radius:28px}}
+.vhelp,.vtip{color:var(--muted);font-weight:700;font-size:15px;line-height:1.4}
+.vtip{font-size:13px;margin-top:16px}
+#voiceList{display:flex;flex-direction:column;gap:8px}
+.vrow{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border-radius:16px;background:#fff;text-align:left;box-shadow:0 3px 0 rgba(42,34,96,.1)}
+.vrow.on{box-shadow:0 0 0 3px var(--purple)}
+.vrow .vn{flex:1;font-weight:900;font-size:17px}.vrow em{font-style:normal;font-size:12px;color:var(--purple);font-weight:900}
+.vrow .vq{font-size:12px;font-weight:900;color:#fff;background:var(--green);padding:3px 8px;border-radius:999px}
+.vrow .vplay{width:36px;height:36px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.vsheet h3{margin:18px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.vrate{display:flex;gap:8px}.vrate button{flex:1;min-height:48px;border-radius:14px;background:#fff;font-weight:900;box-shadow:0 3px 0 rgba(42,34,96,.1)}
+.vrate button.on{background:var(--purple);color:#fff}
+.vnone{font-weight:800}
 @media (max-height:700px) and (orientation:portrait){.objs{font-size:32px}.choice{min-height:72px}.pad button{min-height:54px}}
 </style>
 </head>
@@ -202,7 +238,8 @@ a{color:inherit}
   <div class="topbar">
     <a class="ib" href="../../" aria-label="Back to PocketBoy">‹ <span data-en="PocketBoy" data-ru="PocketBoy">PocketBoy</span></a>
     <span style="flex:1"></span>
-    <button class="ib voicebtn" aria-label="Voice">🔊</button>
+    <button class="ib" id="voicePick" aria-label="Choose Sova's voice">🦉 <span data-en="Voice" data-ru="Голос">Voice</span></button>
+    <button class="ib voicebtn" aria-label="Sound on or off">🔊</button>
     <button class="ib langbtn">RU</button>
   </div>
   <div class="hero">
@@ -274,6 +311,16 @@ a{color:inherit}
 
 <div class="feedback" id="feedback" aria-live="polite"><div id="fbTitle"></div><div id="fbBody"></div><button class="btn" id="fbGo" hidden data-en="Got it ›" data-ru="Понятно ›">Got it ›</button></div>
 <div id="confetti"></div>
+<div class="sheetwrap" id="voiceSheet" hidden>
+  <div class="vsheet">
+    <div class="topbar"><h2 data-en="Sova's voice" data-ru="Голос Совы">Sova's voice</h2><button class="ib" id="voiceClose" aria-label="Close">✕</button></div>
+    <p class="vhelp" data-en="Tap a voice to hear it. Voices marked Best sound the most natural." data-ru="Нажми на голос, чтобы послушать. «Лучший» звучит естественнее всего.">Tap a voice to hear it.</p>
+    <div id="voiceList"></div>
+    <h3 data-en="Talking speed" data-ru="Скорость речи">Talking speed</h3>
+    <div class="vrate" id="voiceRate"><button data-rate="0.85" data-en="Slow" data-ru="Медленно">Slow</button><button data-rate="1" data-en="Normal" data-ru="Обычно">Normal</button><button data-rate="1.12" data-en="Quick" data-ru="Быстро">Quick</button></div>
+    <p class="vtip" data-en="Want an even nicer voice? On iPhone or iPad open Settings › Accessibility › Spoken Content › Voices, pick English (or Russian) and download a voice marked Enhanced or Premium, such as Ava or Milena. Then come back here and choose it." data-ru="Хотите ещё более приятный голос? На iPhone или iPad: Настройки › Универсальный доступ › Устный контент › Голоса › Русский, скачайте голос с пометкой «Улучшенный» или «Премиум», например Милена. Потом выберите его здесь."></p>
+  </div>
+</div>
 <script type="module" src="game.js"></script>
 </body>
 </html>

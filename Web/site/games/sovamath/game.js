@@ -55,19 +55,89 @@ const sfx = {
   bad: () => tone([300, 240], 0.12, 'sine', 0.12),
   star: () => tone([523, 659, 784, 1047, 1319], 0.1, 'triangle'),
 };
-function plain(html) { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/−/g, ' minus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/\s+/g, ' ').trim(); }
-function speak(text, force) {
+// Fractions read the way a teacher says them: "3/4" -> "three quarters" / "три четвёртых".
+const EN_DEN = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'], 8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'] };
+const RU_DEN = { 2: ['вторая', 'вторых'], 3: ['третья', 'третьих'], 4: ['четвёртая', 'четвёртых'], 5: ['пятая', 'пятых'], 6: ['шестая', 'шестых'], 7: ['седьмая', 'седьмых'], 8: ['восьмая', 'восьмых'], 9: ['девятая', 'девятых'] };
+function plain(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html.replace(/<span class="frac"><b>(\d+)<\/b><b>(\d+)<\/b><\/span>/g, '$1/$2');
+  const ruLang = state.lang === 'ru';
+  let t = d.textContent;
+  t = t.replace(/(\d+)\/(\d+)/g, (m, k, n) => {
+    const den = (ruLang ? RU_DEN : EN_DEN)[n];
+    if (!den) return m;
+    if (ruLang) return (k === '1' ? 'одна' : k === '2' ? 'две' : k) + ' ' + (k === '1' ? den[0] : den[1]);
+    return (k === '1' ? 'one' : k) + ' ' + (k === '1' ? den[0] : den[1]);
+  });
+  const W = ruLang ? { '−': ' минус ', '×': ' умножить на ', '÷': ' разделить на ', ' : ': ' разделить на ', '=': ' равно ', '+': ' плюс ', '□': ' окошко ', '<': ' меньше ', '>': ' больше ' }
+    : { '−': ' minus ', '×': ' times ', '÷': ' divided by ', ' : ': ' divided by ', '=': ' equals ', '+': ' plus ', '□': ' box ', '<': ' is less than ', '>': ' is greater than ' };
+  Object.keys(W).forEach((k) => { t = t.split(k).join(W[k]); });
+  return t.replace(/\?(?=\s*$)/, '?').replace(/\s+/g, ' ').trim();
+}
+
+// ---------- Sova's voice ----------
+// Speech comes from the device. Rank its voices so kids hear the most natural one available:
+// downloaded Premium/Enhanced/Natural voices first, then friendly known voices; robotic novelty voices never.
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|fred|junior|ralph|kathy|princess|deranged|hysterical/i;
+const FRIENDLY = {
+  en: ['ava', 'samantha', 'allison', 'zoe', 'susan', 'nicky', 'karen', 'serena', 'moira', 'tessa', 'jenny', 'aria', 'ana', 'google us english', 'google uk english female'],
+  ru: ['milena', 'милена', 'katya', 'катя', 'svetlana', 'dariya', 'google русский'],
+};
+let voices = [];
+function loadVoices() { voices = 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; }
+function voiceScore(v, lang) {
+  const n = (v.name + ' ' + v.voiceURI).toLowerCase();
+  if (NOVELTY.test(v.name)) return -1;
+  let s = 0;
+  if (/premium/.test(n)) s += 120;
+  if (/neural|natural|online/.test(n)) s += 100;
+  if (/enhanced|siri/.test(n)) s += 80;
+  const f = FRIENDLY[lang].findIndex((x) => n.includes(x));
+  if (f >= 0) s += 60 - f;
+  if (lang === 'en' && /en[-_]us/i.test(v.lang)) s += 6;
+  if (lang === 'ru' && /ru/i.test(v.lang)) s += 6;
+  return s;
+}
+function voiceList(lang) {
+  return voices.filter((v) => (v.lang || '').toLowerCase().startsWith(lang)).map((v) => ({ v, s: voiceScore(v, lang) }))
+    .filter((x) => x.s >= 0).sort((a, b) => b.s - a.s).map((x) => x.v);
+}
+function currentVoice() {
+  const list = voiceList(state.lang);
+  const want = store.get('sova.voiceName.' + state.lang, '');
+  return list.find((v) => v.name === want) || list[0] || null;
+}
+function speak(text, force, mood) {
   if (!('speechSynthesis' in window) || (!state.voice && !force)) return;
   speechSynthesis.cancel();
-  let t = plain(text);
-  if (state.lang === 'ru') t = t.replace(/ minus /g, ' минус ').replace(/ times /g, ' умножить на ').replace(/ divided by /g, ' разделить на ');
-  const u = new SpeechSynthesisUtterance(t);
-  u.lang = state.lang === 'ru' ? 'ru-RU' : 'en-US';
-  const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.toLowerCase().startsWith(u.lang.slice(0, 2)));
-  if (v) u.voice = v;
-  u.rate = 0.92; u.pitch = 1.1;
-  speechSynthesis.speak(u);
+  if (!voices.length) loadVoices();
+  const v = currentVoice();
+  const young = state.band === 'A';
+  // One sentence at a time sounds less robotic and gives small pauses between ideas.
+  const parts = plain(text).match(/[^.!?…]+[.!?…]*/g) || [];
+  parts.forEach((p) => {
+    const u = new SpeechSynthesisUtterance(p.trim());
+    u.lang = state.lang === 'ru' ? 'ru-RU' : 'en-US';
+    if (v) u.voice = v;
+    u.rate = (young ? 0.86 : 0.94) * (store.get('sova.rate', 1));
+    u.pitch = mood === 'cheer' ? 1.35 : 1.18;
+    speechSynthesis.speak(u);
+  });
 }
+
+function openVoices() {
+  loadVoices();
+  const list = voiceList(state.lang).slice(0, 8);
+  const cur = currentVoice();
+  const rate = store.get('sova.rate', 1);
+  $('#voiceList').innerHTML = list.length ? list.map((v, i) => {
+    const q = /premium|neural|natural|online/i.test(v.name + v.voiceURI) ? L.t('Best', 'Лучший') : /enhanced/i.test(v.name + v.voiceURI) ? L.t('Great', 'Отличный') : '';
+    return `<button class="vrow ${cur && v.name === cur.name ? 'on' : ''}" data-voice="${v.name.replace(/"/g, '&quot;')}"><span class="vn">${v.name.replace(/\s*\(.*\)/, '')}${i === 0 ? ` <em>${L.t('recommended', 'рекомендуем')}</em>` : ''}</span>${q ? `<span class="vq">${q}</span>` : ''}<span class="vplay">▶</span></button>`;
+  }).join('') : `<p class="vnone">${L.t('This device has no voice for this language yet.', 'На этом устройстве пока нет голоса для этого языка.')}</p>`;
+  document.querySelectorAll('#voiceRate button').forEach((b) => b.classList.toggle('on', Number(b.dataset.rate) === rate));
+  $('#voiceSheet').hidden = false;
+}
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', loadVoices); }
 
 // ---------- screens ----------
 function show(id) {
@@ -149,7 +219,7 @@ function nextProblem() {
   const ans = $('#answers');
   ans.className = 'answers mode-' + p.input;
   if (p.input === 'choice') {
-    ans.innerHTML = p.choices.map((c) => `<button class="choice" data-v="${c.v}">${c.label}</button>`).join('');
+    ans.innerHTML = p.choices.map((c) => `<button class="choice${!/</.test(c.label) && c.label.length > 4 ? ' word' : ''}" data-v="${c.v}">${c.label}</button>`).join('');
   } else {
     ans.innerHTML = `<div class="typed" id="typed"><span>&nbsp;</span></div><div class="pad">` +
       [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button data-d="${d}">${d}</button>`).join('') +
@@ -168,7 +238,7 @@ function check(v, btn) {
     $('#pOwl').innerHTML = owl('wow');
     const praise = pick2([L.t('Great job!', 'Молодец!'), L.t('Super!', 'Отлично!'), L.t('You got it!', 'Правильно!'), L.t('Clever owl!', 'Умница!')]);
     feedback(true, praise, p.tries ? p.explain : '');
-    speak(praise);
+    speak(praise, false, 'cheer');
     setTimeout(() => { r.locked = false; r.i++; if (r.i >= ROUND) finish(); else nextProblem(); }, p.tries ? 2100 : 1100);
     return;
   }
@@ -217,7 +287,7 @@ function finish() {
   show('done');
   confetti();
   sfx.star();
-  speak($('#doneTitle').textContent);
+  speak($('#doneTitle').textContent, false, 'cheer');
 }
 function confetti() {
   const box = $('#confetti');
@@ -241,6 +311,15 @@ document.addEventListener('click', (e) => {
   if (t.matches('button')) sfx.tap();
   if (t.classList.contains('langbtn')) { state.lang = state.lang === 'ru' ? 'en' : 'ru'; store.set('sova.lang', state.lang); applyLang(); rerender(); return; }
   if (t.classList.contains('voicebtn')) { state.voice = !state.voice; store.set('sova.voice', state.voice); applyLang(); if (!state.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); return; }
+  if (t.id === 'voicePick') { openVoices(); return; }
+  if (t.id === 'voiceClose') { $('#voiceSheet').hidden = true; return; }
+  if (t.dataset.voice !== undefined) {
+    store.set('sova.voiceName.' + state.lang, t.dataset.voice);
+    document.querySelectorAll('.vrow').forEach((r) => r.classList.toggle('on', r === t));
+    speak(L.t('Hoo hoo! Hello, I am Sova the owl. Let\'s do some math together!', 'Ух-ух! Привет, я сова Сова. Давай заниматься математикой вместе!'), true, 'cheer');
+    return;
+  }
+  if (t.dataset.rate) { store.set('sova.rate', Number(t.dataset.rate)); document.querySelectorAll('#voiceRate button').forEach((b) => b.classList.toggle('on', b === t)); speak(L.t('This is how fast I talk.', 'Вот так я говорю.'), true); return; }
   if (t.dataset.band) { state.band = t.dataset.band; store.set('sova.band', state.band); renderMap(); return; }
   if (t.classList.contains('lesson')) { startLesson(t.dataset.id); return; }
   switch (t.id) {
@@ -284,7 +363,6 @@ function rerender() {
   else if (id === 'practice') { round.locked = false; $('#feedback').className = 'feedback'; nextProblem(); }
   else if (id === 'done') renderMap();
 }
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
 applyLang();
 if (state.band) renderMap(); else renderHome();

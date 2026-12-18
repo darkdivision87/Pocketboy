@@ -587,3 +587,271 @@ mental.gen = (L) => {
   const { s, v, h } = mentalGen(L);
   return { say: L.t('Work it out in your head.', 'Посчитай в уме.'), html: V.eq(`${s} = ?`), input: 'pad', answer: String(v), hint: h, explain: `${s} = ${v}` };
 };
+
+// ---------- more topics: shapes, measuring, time, multi-step problems, logic, early algebra ----------
+const SH = {
+  circle: { en: 'circle', ru: 'круг', c: 0, svg: '<circle cx="40" cy="40" r="30"/>' },
+  triangle: { en: 'triangle', ru: 'треугольник', c: 3, svg: '<path d="M40 8 L74 70 L6 70Z"/>' },
+  square: { en: 'square', ru: 'квадрат', c: 4, svg: '<rect x="10" y="10" width="60" height="60" rx="3"/>' },
+  rectangle: { en: 'rectangle', ru: 'прямоугольник', c: 4, svg: '<rect x="2" y="22" width="76" height="38" rx="3"/>' },
+};
+const SHC = ['#ff5d9e', '#2ec4b6', '#ff9f43', '#7b61ff', '#ffd23f'];
+Object.assign(V, {
+  shape(k, col) { return `<svg class="shape" viewBox="0 0 80 80" fill="${col || pick(SHC)}">${SH[k].svg}</svg>`; },
+  ribbons(a, b, la, lb) {
+    const r = (n, c, l) => `<div class="ribbon"><small>${l}</small><i style="width:${n * 7}%;background:${c}"></i></div>`;
+    return `<div class="ribbons">${r(a, '#ff5d9e', la)}${r(b, '#2ec4b6', lb)}</div>`;
+  },
+  ruler(n) {
+    let t = '';
+    for (let i = 0; i <= 12; i++) t += `<line x1="${10 + i * 25}" y1="52" x2="${10 + i * 25}" y2="${i % 5 === 0 ? 34 : 40}"/><text x="${10 + i * 25}" y="70">${i}</text>`;
+    return `<svg class="ruler" viewBox="0 0 320 78"><rect x="10" y="6" width="${n * 25}" height="20" rx="8" fill="#ffb02e"/><path d="M${10 + n * 25} 6 l14 10 -14 10z" fill="#2a2260"/>` +
+      `<rect x="2" y="30" width="316" height="46" rx="6" fill="#fff3c4" stroke="#d9a400" stroke-width="2"/><g stroke="#2a2260" stroke-width="2" font-size="13" font-weight="800" text-anchor="middle" fill="#2a2260">${t}</g></svg>`;
+  },
+  clock(h, m) {
+    let t = '';
+    for (let i = 1; i <= 12; i++) { const a = (i * 30 - 90) * Math.PI / 180; t += `<text x="${60 + Math.cos(a) * 43}" y="${65 + Math.sin(a) * 43}">${i}</text>`; }
+    const ha = ((h % 12) * 30 + m / 2 - 90) * Math.PI / 180, ma = (m * 6 - 90) * Math.PI / 180;
+    return `<svg class="clock" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#7b61ff" stroke-width="6"/>` +
+      `<g font-size="13" font-weight="900" text-anchor="middle" fill="#2a2260">${t}</g>` +
+      `<line x1="60" y1="60" x2="${60 + Math.cos(ma) * 32}" y2="${60 + Math.sin(ma) * 32}" stroke="#2ec4b6" stroke-width="4" stroke-linecap="round"/>` +
+      `<line x1="60" y1="60" x2="${60 + Math.cos(ha) * 21}" y2="${60 + Math.sin(ha) * 21}" stroke="#ff5d9e" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="60" r="5" fill="#2a2260"/></svg>`;
+  },
+  scale(l, r) { return `<div class="scale"><div class="pans"><span>${l}</span><span>${r}</span></div><div class="beam"></div><div class="post"></div></div>`; },
+  rect(w, h, wl, hl, grid) {
+    const u = Math.min(30, 240 / w, 150 / h), W = w * u, H = h * u;
+    let g = '';
+    if (grid) { for (let i = 1; i < w; i++) g += `<line x1="${30 + i * u}" y1="10" x2="${30 + i * u}" y2="${10 + H}"/>`; for (let j = 1; j < h; j++) g += `<line x1="30" y1="${10 + j * u}" x2="${30 + W}" y2="${10 + j * u}"/>`; }
+    return `<svg class="rectpic" viewBox="0 0 ${W + 60} ${H + 44}" style="max-width:${W + 60}px"><rect x="30" y="10" width="${W}" height="${H}" fill="#cbbfff" stroke="#7b61ff" stroke-width="4"/>` +
+      `<g stroke="#9d8bff" stroke-width="1.5">${g}</g><g font-size="16" font-weight="900" fill="#2a2260" text-anchor="middle"><text x="${30 + W / 2}" y="${H + 34}">${wl}</text><text x="14" y="${14 + H / 2}">${hl}</text></g></svg>`;
+  },
+  magic(g) { return `<div class="magic">${g.map((v) => `<span>${v === '?' ? Q : v}</span>`).join('')}</div>`; },
+});
+
+const PE = ['🍎', '🍐'];
+LESSONS.splice(LESSONS.findIndex((l) => l.band === 'B'), 0,
+  {
+    id: 'shapes', band: 'A', icon: '🔺', en: 'Shapes', ru: 'Фигуры',
+    teach: (L) => [
+      { text: L.t('A circle is round. A triangle has 3 corners. A square has 4 corners and 4 equal sides.', 'Круг круглый. У треугольника 3 угла. У квадрата 4 угла и 4 равные стороны.'), html: V.shape('circle', '#ff5d9e') + V.shape('triangle', '#2ec4b6') + V.shape('square', '#ff9f43') },
+      { text: L.t('A rectangle has 4 corners too, but it is long, like a door.', 'У прямоугольника тоже 4 угла, но он длинный, как дверь.'), html: V.shape('rectangle', '#7b61ff') },
+    ],
+    gen(L) {
+      const keys = Object.keys(SH), k = pick(keys);
+      if (Math.random() < 0.35 && k !== 'circle') {
+        return {
+          say: L.t(`How many corners does a ${SH[k].en} have?`, `Сколько углов у фигуры «${SH[k].ru}»?`),
+          html: V.shape(k), input: 'choice', answer: String(SH[k].c), choices: shuffle(['0', '3', '4']).map((v) => ({ v, label: v })),
+          hint: L.t('Touch each pointy corner and count.', 'Дотронься до каждого острого уголка и посчитай.'),
+          explain: L.t(`A ${SH[k].en} has ${SH[k].c} corners.`, `У фигуры «${SH[k].ru}» ${SH[k].c} ${ru(SH[k].c, ['угол', 'угла', 'углов'])}.`),
+        };
+      }
+      const opts = shuffle([k, ...shuffle(keys.filter((x) => x !== k)).slice(0, 2)]);
+      return {
+        say: L.t(`Find the ${SH[k].en}!`, `Найди: ${SH[k].ru}!`),
+        html: '', input: 'choice', answer: k, choices: opts.map((x) => ({ v: x, label: V.shape(x) })),
+        hint: { circle: L.t('A circle is round and has no corners.', 'Круг круглый, у него нет углов.'), triangle: L.t('A triangle has 3 corners.', 'У треугольника 3 угла.'), square: L.t('A square has 4 equal sides.', 'У квадрата 4 равные стороны.'), rectangle: L.t('A rectangle has 4 corners and is long.', 'У прямоугольника 4 угла, и он длинный.') }[k],
+        explain: L.t(`That is the ${SH[k].en}.`, `Вот он — ${SH[k].ru}.`),
+      };
+    },
+  },
+  {
+    id: 'longer', band: 'A', icon: '📏', en: 'Longer or Shorter', ru: 'Длиннее, короче',
+    teach: (L) => [
+      { text: L.t('To compare two ribbons, start them at the same place.', 'Чтобы сравнить две ленты, начни их с одного места.'), html: V.ribbons(10, 6, '', '') },
+      { text: L.t('The one that goes further is longer. The other one is shorter.', 'Та, что тянется дальше, — длиннее. Другая — короче.'), html: '' },
+    ],
+    gen(L) {
+      let a = R(3, 13), b = R(3, 13);
+      while (Math.abs(a - b) < 2) b = R(3, 13);
+      const long = Math.random() < 0.5;
+      const ans = (long ? a > b : a < b) ? 'T' : 'B';
+      return {
+        say: long ? L.t('Which ribbon is longer?', 'Какая лента длиннее?') : L.t('Which ribbon is shorter?', 'Какая лента короче?'),
+        html: V.ribbons(a, b, L.t('Top', 'Верхняя'), L.t('Bottom', 'Нижняя')), input: 'choice', answer: ans,
+        choices: [{ v: 'T', label: L.t('⬆ Top', '⬆ Верхняя') }, { v: 'B', label: L.t('⬇ Bottom', '⬇ Нижняя') }],
+        hint: L.t('Both start on the left. Look where each one ends.', 'Обе начинаются слева. Посмотри, где каждая заканчивается.'),
+        explain: ans === 'T' ? L.t('The top ribbon.', 'Верхняя лента.') : L.t('The bottom ribbon.', 'Нижняя лента.'),
+      };
+    },
+  },
+);
+
+LESSONS.splice(LESSONS.findIndex((l) => l.band === 'C'), 0,
+  {
+    id: 'ruler', band: 'B', icon: '📐', en: 'Measuring', ru: 'Измеряем длину',
+    teach: (L) => [
+      { text: L.t('Put the start of the pencil at 0 on the ruler. Read the number at its tip: that many centimetres.', 'Приложи начало карандаша к нулю. Число у кончика — это сколько сантиметров.'), html: V.ruler(7) },
+      { text: L.t('10 centimetres make 1 decimetre: 1 dm = 10 cm.', '10 сантиметров — это 1 дециметр: 1 дм = 10 см.'), html: V.eq('1 dm = 10 cm') },
+    ],
+    gen(L) {
+      if (Math.random() < 0.6) {
+        const n = R(2, 12);
+        return {
+          say: L.t('How long is the pencil, in centimetres?', 'Какой длины карандаш в сантиметрах?'),
+          html: V.ruler(n), input: 'pad', answer: String(n),
+          hint: L.t('The pencil starts at 0. What number is at its tip?', 'Карандаш начинается у нуля. Какое число у кончика?'),
+          explain: L.t(`${n} cm`, `${n} см`),
+        };
+      }
+      const d = R(1, 5), c = R(0, 9);
+      return {
+        say: L.t(`${d} decimetres and ${c} centimetres. How many centimetres?`, `${d} дм ${c} см. Сколько это сантиметров?`),
+        html: V.eq(L.t(`${d} dm ${c} cm = ? cm`, `${d} дм ${c} см = ? см`)), input: 'pad', answer: String(d * 10 + c),
+        hint: L.t(`Each decimetre is 10 cm. ${d} dm = ${d * 10} cm. Now add ${c}.`, `Каждый дециметр — 10 см. ${d} дм = ${d * 10} см. Теперь прибавь ${c}.`),
+        explain: `${d * 10} + ${c} = ${d * 10 + c}`,
+      };
+    },
+  },
+  {
+    id: 'clock', band: 'B', icon: '🕒', en: 'Telling Time', ru: 'Часы',
+    teach: (L) => [
+      { text: L.t('The short pink hand shows the hour. The long hand on 12 means "o\'clock": this is 3:00.', 'Короткая розовая стрелка показывает час. Длинная на 12 — значит ровно: это 3:00.'), html: V.clock(3, 0) },
+      { text: L.t('When the long hand points to 6, it is half past: 3:30.', 'Когда длинная стрелка на 6 — это половина, 30 минут: 3:30.'), html: V.clock(3, 30) },
+    ],
+    gen(L) {
+      const h = R(1, 12), m = pick([0, 30]);
+      const f = (hh, mm) => `${hh}:${mm ? '30' : '00'}`;
+      const other = h === 12 ? 1 : h + 1, prev = h === 1 ? 12 : h - 1;
+      const set = [...new Set([f(h, m), f(h, 30 - m), f(m ? other : prev, m)])];
+      return {
+        say: L.t('What time is it?', 'Который час?'),
+        html: V.clock(h, m), input: 'choice', answer: f(h, m), choices: shuffle(set).map((v) => ({ v, label: v })),
+        hint: L.t('Find the short hand first: that is the hour. Then look at the long hand: 12 means :00, 6 means :30.', 'Сначала короткая стрелка — это час. Потом длинная: на 12 — ровно, на 6 — половина.'),
+        explain: f(h, m),
+      };
+    },
+  },
+  {
+    id: 'twostep', band: 'B', icon: '🪜', en: 'Two-Step Problems', ru: 'Задачи в два действия',
+    teach: (L) => [
+      { text: L.t('Some stories need two steps. First answer a small question, then the big one.', 'Некоторые задачи решаются в два действия. Сначала маленький вопрос, потом главный.'), html: '' },
+      { text: L.t('Box 1 has 5 pencils. Box 2 has 3 more. Step 1: 5 + 3 = 8 in box 2. Step 2: 5 + 8 = 13 in both.', 'В первой коробке 5 карандашей, во второй на 3 больше. 1) 5 + 3 = 8. 2) 5 + 8 = 13 — всего.'), html: V.bar([{ label: '1', parts: [{ v: 5, w: 5, c: 'p1' }] }, { label: '2', parts: [{ v: 5, w: 5, c: 'p1' }, { v: 3, w: 3, c: 'p2' }] }]) },
+    ],
+    gen(L) {
+      const N = pick(NAMES);
+      if (Math.random() < 0.5) {
+        const c = R(12, 20), x = R(2, 5), y = R(2, 5);
+        return {
+          say: L.t(`${N[0]} had ${c} apples. ${N[0]} ate ${x} in the morning and ${y} in the evening. How many are left?`, `У ${N[2]} было ${c} ${ru(c, ['яблоко', 'яблока', 'яблок'])}. Утром съели ${x}, вечером ${y}. Сколько осталось?`),
+          html: V.bar([{ parts: [{ v: x, w: x, c: 'p2' }, { v: y, w: y, c: 'gap' }, { v: '?', w: c - x - y, c: 'p1' }] }], c), input: 'pad', answer: String(c - x - y),
+          hint: L.t(`Step 1: how many were eaten? ${x} + ${y}. Step 2: take that from ${c}.`, `1) Сколько всего съели? ${x} + ${y}. 2) Вычти это из ${c}.`),
+          explain: `${x} + ${y} = ${x + y}, ${c} − ${x + y} = ${c - x - y}`,
+        };
+      }
+      const a = R(4, 9), b = R(2, 5);
+      return {
+        say: L.t(`Box 1 has ${a} pencils. Box 2 has ${b} more. How many pencils in both boxes?`, `В первой коробке ${a} ${ru(a, ['карандаш', 'карандаша', 'карандашей'])}, во второй — на ${b} больше. Сколько карандашей в двух коробках?`),
+        html: V.bar([{ label: '1', parts: [{ v: a, w: a, c: 'p1' }] }, { label: '2', parts: [{ v: a, w: a, c: 'p1' }, { v: b, w: b, c: 'p2' }] }]), input: 'pad', answer: String(a + a + b),
+        hint: L.t(`Step 1: box 2 has ${a} + ${b}. Step 2: add both boxes.`, `1) Во второй: ${a} + ${b}. 2) Сложи обе коробки.`),
+        explain: `${a} + ${b} = ${a + b}, ${a} + ${a + b} = ${a + a + b}`,
+      };
+    },
+  },
+  {
+    id: 'balance', band: 'B', icon: '⚖️', en: 'Balance Puzzles', ru: 'Весы',
+    teach: (L) => [
+      { text: L.t('When the scale is level, both sides weigh the same. Here 1 pear = 2 apples.', 'Когда весы ровные, обе стороны весят одинаково. Здесь 1 груша = 2 яблока.'), html: V.scale('🍐', '🍎🍎') },
+      { text: L.t('So 2 pears weigh the same as 4 apples: swap each pear for 2 apples!', 'Значит, 2 груши весят как 4 яблока: замени каждую грушу на 2 яблока!'), html: V.scale('🍐🍐', '🍎🍎🍎🍎') },
+    ],
+    gen(L) {
+      const k = R(2, 3), n = R(2, 4);
+      return {
+        say: L.t(`1 pear weighs the same as ${k} apples. How many apples weigh the same as ${n} pears?`, `1 груша весит как ${k} яблока. Сколько яблок весят столько же, сколько ${n} ${ru(n, ['груша', 'груши', 'груш'])}?`),
+        html: V.scale(PE[1], PE[0].repeat(k)) + V.scale(PE[1].repeat(n), Q), input: 'pad', answer: String(k * n),
+        hint: L.t(`Swap each pear for ${k} apples: ${Array(n).fill(k).join(' + ')}.`, `Замени каждую грушу на ${k} яблока: ${Array(n).fill(k).join(' + ')}.`),
+        explain: `${n} × ${k} = ${n * k}`,
+      };
+    },
+  },
+);
+
+LESSONS.push(
+  {
+    id: 'letters', band: 'C', icon: '🔤', en: 'Letters for Numbers', ru: 'Буквенные выражения',
+    teach: (L) => [
+      { text: L.t('A letter can stand for a number we don\'t know yet. a + 7 = 15, so a = 15 − 7 = 8.', 'Буква может обозначать неизвестное число. a + 7 = 15, значит a = 15 − 7 = 8.'), html: V.eq('a + 7 = 15') + V.house(15, 'a', 7) },
+      { text: L.t('Swapping doesn\'t change a sum or a product: a + b = b + a and a × b = b × a.', 'От перестановки слагаемых сумма не меняется: a + b = b + a, и a × b = b × a.'), html: V.eq('a + b = b + a') },
+    ],
+    gen(L) {
+      const t = R(0, 3);
+      if (t === 0) { const b = R(3, 40), a = R(3, 40); return { say: L.t('Find a.', 'Найди a.'), html: V.eq(`a + ${b} = ${a + b}`), input: 'pad', answer: String(a), hint: L.t(`The whole is ${a + b}, one part is ${b}. Subtract.`, `Целое ${a + b}, одна часть ${b}. Вычти.`) + V.house(a + b, 'a', b), explain: `a = ${a + b} − ${b} = ${a}` }; }
+      if (t === 1) { const k = R(2, 9), a = R(2, 9); return { say: L.t('Find a.', 'Найди a.'), html: V.eq(`${k} × a = ${k * a}`), input: 'pad', answer: String(a), hint: L.t(`Think: ${k} times what is ${k * a}? Or divide: ${k * a} ÷ ${k}.`, `${k} умножить на сколько будет ${k * a}? Или раздели: ${k * a} : ${k}.`), explain: `a = ${k * a} ÷ ${k} = ${a}` }; }
+      if (t === 2) { const a = R(2, 9), k = R(2, 6), b = R(1, 9); return { say: L.t(`If a = ${a}, what is ${k} × a + ${b}?`, `Если a = ${a}, чему равно ${k} × a + ${b}?`), html: V.eq(`a = ${a}`) + V.eq(`${k} × a + ${b} = ?`), input: 'pad', answer: String(k * a + b), hint: L.t(`Put ${a} in place of a: ${k} × ${a} + ${b}. Multiply first.`, `Подставь ${a} вместо a: ${k} × ${a} + ${b}. Сначала умножение.`), explain: `${k} × ${a} + ${b} = ${k * a} + ${b} = ${k * a + b}` }; }
+      const x = R(12, 89), y = R(12, 89), mul = Math.random() < 0.4;
+      const op = mul ? '×' : '+';
+      return { say: L.t('What goes in the box?', 'Что в окошке?'), html: V.eq(`${x} ${op} ${y} = ${y} ${op} □`), input: 'pad', answer: String(x), hint: L.t('Swapping the order does not change the answer. Which number moved?', 'От перестановки ответ не меняется. Какое число переставили?'), explain: `${x} ${op} ${y} = ${y} ${op} ${x}` };
+    },
+  },
+  {
+    id: 'perimeter', band: 'C', icon: '🟪', en: 'Perimeter and Area', ru: 'Периметр и площадь',
+    teach: (L) => [
+      { text: L.t('Perimeter is the distance all the way around. For a rectangle: (a + b) × 2.', 'Периметр — это длина всей границы фигуры. Для прямоугольника: (a + b) × 2.'), html: V.rect(5, 3, '5 cm', '3') + V.eq('(5 + 3) × 2 = 16') },
+      { text: L.t('Area is how many squares fit inside: rows × columns, a × b.', 'Площадь — сколько квадратиков помещается внутри: a × b.'), html: V.rect(5, 3, '5', '3', true) + V.eq('5 × 3 = 15') },
+    ],
+    gen(L) {
+      const w = R(2, 9), h = R(2, 6), area = Math.random() < 0.5;
+      const cm = L.t('cm', 'см');
+      return area ? {
+        say: L.t(`What is the area of this rectangle, in square centimetres?`, 'Найди площадь прямоугольника в квадратных сантиметрах.'),
+        html: V.rect(w, h, `${w} ${cm}`, `${h}`, true), input: 'pad', answer: String(w * h),
+        hint: L.t(`Count the squares: ${h} rows of ${w}. Multiply.`, `Посчитай квадратики: ${h} ряда по ${w}. Умножь.`),
+        explain: `S = ${w} × ${h} = ${w * h}`,
+      } : {
+        say: L.t('What is the perimeter of this rectangle, in centimetres?', 'Найди периметр прямоугольника в сантиметрах.'),
+        html: V.rect(w, h, `${w} ${cm}`, `${h}`, false), input: 'pad', answer: String((w + h) * 2),
+        hint: L.t(`Go all the way around: ${w} + ${h} + ${w} + ${h}, or (${w} + ${h}) × 2.`, `Обойди вокруг: ${w} + ${h} + ${w} + ${h}, или (${w} + ${h}) × 2.`),
+        explain: `P = (${w} + ${h}) × 2 = ${(w + h) * 2}`,
+      };
+    },
+  },
+  {
+    id: 'units', band: 'C', icon: '⏱️', en: 'Units', ru: 'Величины',
+    teach: (L) => [
+      { text: L.t('Remember: 1 m = 100 cm, 1 kg = 1000 g, 1 hour = 60 minutes.', 'Запомни: 1 м = 100 см, 1 кг = 1000 г, 1 ч = 60 мин.'), html: V.eq(L.t('1 m = 100 cm', '1 м = 100 см')) },
+      { text: L.t('2 m 35 cm = 200 cm + 35 cm = 235 cm.', '2 м 35 см = 200 см + 35 см = 235 см.'), html: '' },
+    ],
+    gen(L) {
+      const t = R(0, 3);
+      if (t === 0) { const m = R(1, 5), c = R(1, 99); return { say: L.t(`${m} metres ${c} centimetres. How many centimetres?`, `${m} м ${c} см. Сколько это сантиметров?`), html: V.eq(L.t(`${m} m ${c} cm = ? cm`, `${m} м ${c} см = ? см`)), input: 'pad', answer: String(m * 100 + c), hint: L.t(`1 m = 100 cm, so ${m} m = ${m * 100} cm. Add ${c}.`, `1 м = 100 см, значит ${m} м = ${m * 100} см. Прибавь ${c}.`), explain: `${m * 100} + ${c} = ${m * 100 + c}` }; }
+      if (t === 1) { const h = R(1, 5), x = pick([0, 15, 30, 45]); return { say: L.t(`${h} hours ${x} minutes. How many minutes?`, `${h} ч ${x} мин. Сколько это минут?`), html: V.eq(L.t(`${h} h ${x} min = ? min`, `${h} ч ${x} мин = ? мин`)), input: 'pad', answer: String(h * 60 + x), hint: L.t(`1 hour = 60 minutes, so ${h} h = ${h * 60} min. Add ${x}.`, `1 ч = 60 мин, значит ${h} ч = ${h * 60} мин. Прибавь ${x}.`), explain: `${h * 60} + ${x} = ${h * 60 + x}` }; }
+      if (t === 2) { const k = R(1, 4), g = R(1, 19) * 50; return { say: L.t(`${k} kilograms ${g} grams. How many grams?`, `${k} кг ${g} г. Сколько это граммов?`), html: V.eq(L.t(`${k} kg ${g} g = ? g`, `${k} кг ${g} г = ? г`)), input: 'pad', answer: String(k * 1000 + g), hint: L.t(`1 kg = 1000 g, so ${k} kg = ${k * 1000} g. Add ${g}.`, `1 кг = 1000 г, значит ${k} кг = ${k * 1000} г. Прибавь ${g}.`), explain: `${k * 1000} + ${g} = ${k * 1000 + g}` }; }
+      const c = R(2, 9) * 100; return { say: L.t(`${c} centimetres. How many metres?`, `${c} см. Сколько это метров?`), html: V.eq(L.t(`${c} cm = ? m`, `${c} см = ? м`)), input: 'pad', answer: String(c / 100), hint: L.t('Every 100 cm is 1 metre. How many hundreds?', 'Каждые 100 см — это 1 метр. Сколько сотен?'), explain: `${c} ÷ 100 = ${c / 100}` };
+    },
+  },
+  {
+    id: 'multistep', band: 'C', icon: '🧾', en: 'Multi-Step Stories', ru: 'Составные задачи',
+    teach: (L) => [
+      { text: L.t('Plan before you calculate: what do we know, what do we need, and which step comes first?', 'Сначала план: что известно, что нужно найти и какое действие первое?'), html: '' },
+      { text: L.t('3 boxes of 8 pencils, 5 given away. Step 1: 3 × 8 = 24. Step 2: 24 − 5 = 19.', '3 коробки по 8 карандашей, 5 отдали. 1) 3 × 8 = 24. 2) 24 − 5 = 19.'), html: V.eq('3 × 8 − 5 = 19') },
+    ],
+    gen(L) {
+      const t = R(0, 2), N = pick(NAMES);
+      if (t === 0) { const a = R(3, 6), b = R(4, 9), c = R(2, Math.min(15, a * b - 1)); return { say: L.t(`${N[0]} has ${a} boxes with ${b} pencils in each. ${N[0]} gave away ${c} pencils. How many are left?`, `У ${N[2]} ${a} ${ru(a, ['коробка', 'коробки', 'коробок'])}, в каждой по ${b} карандашей. Из них отдали ${c}. Сколько осталось?`), input: 'pad', answer: String(a * b - c), html: V.eq(`${a} × ${b} − ${c} = ?`), hint: L.t(`Step 1: how many pencils at first? ${a} × ${b}. Step 2: take away ${c}.`, `1) Сколько было? ${a} × ${b}. 2) Вычти ${c}.`), explain: `${a} × ${b} = ${a * b}, ${a * b} − ${c} = ${a * b - c}` }; }
+      if (t === 1) { const p = R(10, 40), d = R(5, 20); return { say: L.t(`A notebook costs ${p} rubles. A pen costs ${d} rubles more. How much do a notebook and a pen cost together?`, `Тетрадь стоит ${p} ${ru(p, ['рубль', 'рубля', 'рублей'])}, а ручка — на ${d} ${ru(d, ['рубль', 'рубля', 'рублей'])} дороже. Сколько стоят тетрадь и ручка вместе?`), input: 'pad', answer: String(p + p + d), html: V.bar([{ label: '📓', parts: [{ v: p, w: p, c: 'p1' }] }, { label: '🖊️', parts: [{ v: p, w: p, c: 'p1' }, { v: d, w: d, c: 'p2' }] }]), hint: L.t(`Step 1: the pen costs ${p} + ${d}. Step 2: add the notebook.`, `1) Ручка: ${p} + ${d}. 2) Прибавь тетрадь.`), explain: `${p} + ${d} = ${p + d}, ${p} + ${p + d} = ${p + p + d}` }; }
+      const n = R(2, 6), q = R(2, 8), e = R(1, 5); return { say: L.t(`${n * q} sweets were shared equally among ${n} children. Then each child got ${e} more. How many sweets does each child have now?`, `${n * q} ${ru(n * q, ['конфету', 'конфеты', 'конфет'])} поровну разделили между ${n} детьми. Потом каждому дали ещё ${e}. Сколько конфет теперь у каждого?`), input: 'pad', answer: String(q + e), html: V.eq(`${n * q} ÷ ${n} + ${e} = ?`), hint: L.t(`Step 1: share: ${n * q} ÷ ${n}. Step 2: add ${e}.`, `1) Раздели: ${n * q} : ${n}. 2) Прибавь ${e}.`), explain: `${n * q} ÷ ${n} = ${q}, ${q} + ${e} = ${q + e}` };
+    },
+  },
+  {
+    id: 'magic', band: 'C', icon: '🔮', en: 'Magic Squares', ru: 'Магические квадраты',
+    teach: (L) => [
+      { text: L.t('In a magic square, every row, column and diagonal adds up to the same number.', 'В магическом квадрате сумма в каждой строке, столбце и по диагонали одинаковая.'), html: V.magic([2, 7, 6, 9, 5, 1, 4, 3, 8]) },
+      { text: L.t('Here every line makes 15. Find a line with one missing number, then subtract.', 'Здесь каждая линия даёт 15. Найди линию с одним пропуском и вычти.'), html: V.eq('15 − 2 − 7 = 6') },
+    ],
+    gen(L) {
+      let g = [[2, 7, 6], [9, 5, 1], [4, 3, 8]];
+      for (let i = R(0, 3); i > 0; i--) g = g[0].map((_, c) => g.map((row) => row[c]).reverse());
+      if (Math.random() < 0.5) g = g.map((row) => row.slice().reverse());
+      const k = R(0, 5), S = 15 + 3 * k;
+      const flat = g.flat().map((v) => v + k), hide = R(0, 8), ans = flat[hide];
+      flat[hide] = '?';
+      const r = Math.floor(hide / 3), others = [0, 1, 2].filter((c) => c !== hide % 3).map((c) => flat[r * 3 + c]);
+      return {
+        say: L.t(`Every row, column and diagonal adds up to ${S}. What is the missing number?`, `Сумма в каждой строке, столбце и диагонали — ${S}. Какое число пропущено?`),
+        html: V.magic(flat), input: 'pad', answer: String(ans),
+        hint: L.t(`Use its row: ${S} − ${others[0]} − ${others[1]}.`, `Возьми его строку: ${S} − ${others[0]} − ${others[1]}.`),
+        explain: `${S} − ${others[0]} − ${others[1]} = ${ans}`,
+      };
+    },
+  },
+);
