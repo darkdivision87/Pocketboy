@@ -19,15 +19,45 @@
 <div id="loading"><div class="logo">POCKETBOY</div><div id="loadmsg">Loading cartridges...</div></div>
 
 <main id="shelf" hidden>
-  <a id="ipadBanner" class="ipadbar" href="ipad/">Using an iPad? Open the <b>iPad Edition</b> for a bigger screen and controls &rarr;</a>
-  <header>
-    <h1>PocketBoy</h1>
+  <header class="topnav">
+    <a class="brandmark" href="#top" aria-label="PocketBoy home">POCKET<span>BOY</span></a>
+    <nav class="jump" aria-label="Sections">
+      <a href="#bigSec">HD Games</a>
+      <a href="#cartSec">Library</a>
+      <a class="wide-only" href="ipad/">iPad</a>
+    </nav>
     <button id="shelfSettings" class="icon-btn" aria-label="Settings">&#9881;</button>
   </header>
-  <div class="chips" id="chips"></div>
-  <div id="grid"></div>
-  <p class="foot" id="count"></p>
-  <p class="foot"><a href="ipad/" style="color:inherit">PocketBoy iPad Edition</a></p>
+  <span id="top"></span>
+
+  <section class="hub" id="bigSec">
+    <div class="sec-head"><h2>Big Games</h2><span class="sub">Full-screen HD &middot; best on iPad</span></div>
+    <div class="rail big" id="bigRail"></div>
+  </section>
+
+  <a class="feature ipadcard" href="ipad/">
+    <span class="fx-icon" aria-hidden="true"></span>
+    <span class="fx-text"><b>iPad Edition</b><span>Every cartridge full screen, with a touch joystick and bigger buttons</span></span>
+    <span class="fx-go" aria-hidden="true">&rsaquo;</span>
+  </a>
+
+  <section class="hub" id="recentSec" hidden>
+    <div class="sec-head"><h2>Jump back in</h2></div>
+    <div class="rail" id="recent"></div>
+  </section>
+
+  <section class="hub" id="cartSec">
+    <div class="sec-head"><h2>Cartridge Library</h2><span class="sub" id="count"></span></div>
+    <div class="filters">
+      <label class="search"><span aria-hidden="true">&#9906;</span><input id="search" type="search" placeholder="Search games" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+      <div class="seg era-seg" id="chips" role="tablist" aria-label="Console"></div>
+    </div>
+    <div class="genres" id="genres" aria-label="Genre"></div>
+    <div id="grid"></div>
+    <div class="empty" id="empty" hidden>No games match.<button id="clearFilters" class="chip-btn">Show all games</button></div>
+  </section>
+
+  <footer class="hubfoot"><a href="ipad/">Open the iPad Edition</a></footer>
 </main>
 
 <section id="detail" hidden>
