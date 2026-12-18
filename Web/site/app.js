@@ -28,6 +28,7 @@ const recent = load('pb.recent', { list: [] });
 
 // HD games live in games/<slug>/ as their own full-screen pages.
 const BIG_GAMES = [
+  { id: 'sovamath', title: "Sova's Math School", blurb: 'Russian-method math lessons for ages 4-10' },
   { id: 'robotrampage', title: 'Robot Rampage', blurb: 'Blast toy robots in a neon factory' },
   { id: 'foxdash', title: 'Fox Dash', blurb: 'Run, jump and spin-dash through wild worlds' },
   { id: 'skyslide', title: 'Sky Slide', blurb: 'Zoom down the slide, then fly!' },
