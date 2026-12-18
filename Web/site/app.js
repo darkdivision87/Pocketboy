@@ -28,16 +28,18 @@ const recent = load('pb.recent', { list: [] });
 
 // HD games live in games/<slug>/ as their own full-screen pages.
 const BIG_GAMES = [
-  { id: 'sovamath', title: "Sova's Math School", blurb: 'Russian-method math lessons for ages 4-10' },
-  { id: 'robotrampage', title: 'Robot Rampage', blurb: 'Blast toy robots in a neon factory' },
-  { id: 'foxdash', title: 'Fox Dash', blurb: 'Run, jump and spin-dash through wild worlds' },
-  { id: 'skyslide', title: 'Sky Slide', blurb: 'Zoom down the slide, then fly!' },
-  { id: 'blockypark', title: 'Blocky Park', blurb: 'Dress up your buddy and play mini-games' },
-  { id: 'tycoontown', title: 'Tycoon Town 3D', blurb: 'Roll, buy and build your own town' },
-  { id: 'buddyplayground', title: 'Buddy Playground', blurb: 'Bounce a silly jelly buddy with funny toys' },
-  { id: 'robotsmash', title: 'Robot Smash Lab', blurb: 'Stretch, fling and boing silly toy robots' },
+  { id: 'sovamath', genre: 'learning', title: "Sova's Math School", blurb: 'Russian-method math lessons for ages 4-10' },
+  { id: 'robotrampage', genre: 'shooter', title: 'Robot Rampage', blurb: 'Blast toy robots in a neon factory' },
+  { id: 'foxdash', genre: 'platformer', title: 'Fox Dash', blurb: 'Run, jump and spin-dash through wild worlds' },
+  { id: 'skyslide', genre: 'racing', title: 'Sky Slide', blurb: 'Zoom down the slide, then fly!' },
+  { id: 'blockypark', genre: 'adventure', title: 'Blocky Park', blurb: 'Dress up your buddy and play mini-games' },
+  { id: 'tycoontown', genre: 'board game', title: 'Tycoon Town 3D', blurb: 'Roll, buy and build your own town' },
+  { id: 'buddyplayground', genre: 'toy box', title: 'Buddy Playground', blurb: 'Bounce a silly jelly buddy with funny toys' },
+  { id: 'robotsmash', genre: 'toy box', title: 'Robot Smash Lab', blurb: 'Stretch, fling and boing silly toy robots' },
 ];
-const ERA_LABEL = { ALL: 'All', GB: 'Classic', GBC: 'Color', '64': '3D' };
+const ERA_LABEL = { ALL: 'All', HD: 'HD', GB: 'Classic', GBC: 'Color', '64': '3D' };
+// The library lists the HD games next to the cartridges, so search, the HD tab and genres find them too.
+const libraryItems = () => BIG_GAMES.map((g) => Object.assign({ era: 'HD', hd: true }, g)).concat(carts);
 const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 let current = null;
 let menuOpen = false;
@@ -235,7 +237,7 @@ function genreName(c) { return c.genre.replace(/\b\w/g, (m) => m.toUpperCase());
 function renderGenres() {
   const box = $('#genres');
   if (!box) return;
-  const pool = carts.filter((c) => filter === 'ALL' || c.era === filter);
+  const pool = libraryItems().filter((c) => filter === 'ALL' || c.era === filter);
   const counts = {};
   pool.forEach((c) => { const g = genreName(c); counts[g] = (counts[g] || 0) + 1; });
   const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
@@ -246,13 +248,20 @@ function renderGenres() {
 
 function renderShelf() {
   const q = query.trim().toLowerCase();
-  const list = carts.filter((c) => (filter === 'ALL' || c.era === filter) &&
+  const all = libraryItems();
+  const list = all.filter((c) => (filter === 'ALL' || c.era === filter) &&
     (genre === 'All' || genreName(c) === genre) &&
     (!q || (c.title + ' ' + c.genre + ' ' + (c.blurb || '')).toLowerCase().includes(q)));
   const grid = $('#grid');
   grid.innerHTML = '';
   list.forEach((c) => {
     const wrap = document.createElement('div');
+    if (c.hd) {
+      wrap.innerHTML = `<a class="cart hdcart" href="${bigHref(c)}" data-big="${c.id}" aria-label="${esc(c.title)}"><div class="meta"><span class="era">HD</span><span>${esc(c.genre.toUpperCase())}</span></div>` +
+        `<div class="label" style="background-image:url('${ASSET}games/${c.id}/icon-512.png')"><span class="t">${esc(c.title)}</span></div><div class="best">${esc(c.blurb)}</div></a>`;
+      grid.appendChild(wrap.firstChild);
+      return;
+    }
     wrap.innerHTML = cartHtml(c, false);
     const el = wrap.firstChild;
     el.setAttribute('role', 'button');
@@ -264,7 +273,7 @@ function renderShelf() {
   });
   const empty = $('#empty');
   if (empty) empty.hidden = list.length > 0;
-  $('#count').textContent = list.length === carts.length ? carts.length + ' games' : list.length + ' of ' + carts.length + ' games';
+  $('#count').textContent = list.length === all.length ? all.length + ' games' : list.length + ' of ' + all.length + ' games';
   renderRecent();
 }
 
@@ -276,7 +285,7 @@ function setEra(f) {
 }
 
 function bindShelf() {
-  $('#chips').innerHTML = ['ALL', 'GB', 'GBC', '64'].map((f) => `<button data-f="${f}" role="tab">${ERA_LABEL[f]}</button>`).join('');
+  $('#chips').innerHTML = ['ALL', 'HD', 'GB', 'GBC', '64'].map((f) => `<button data-f="${f}" role="tab">${ERA_LABEL[f]}</button>`).join('');
   $('#chips').addEventListener('click', (e) => { const f = e.target.dataset && e.target.dataset.f; if (f) setEra(f); });
   const genres = $('#genres');
   if (genres) genres.addEventListener('click', (e) => {

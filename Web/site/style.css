@@ -81,6 +81,11 @@ h1 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: 1px; }
 .hubfoot a { color: var(--muted); display: inline-block; padding: 12px; }
 .foot { text-align: center; color: rgba(255,255,255,.4); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
 .cart { cursor: pointer; }
+a.cart { color: inherit; text-decoration: none; }
+.cart.hdcart { background: linear-gradient(#8f7bff, #5f45e0); }
+.cart.hdcart .era { background: #ffd23f; color: #3a2a00; }
+.cart.hdcart .label { image-rendering: auto; }
+.cart.hdcart .best { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cart:focus-visible, .bigcard:focus-visible, .feature:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
 @media (hover: hover) { .cart:hover, .bigcard:hover { transform: translateY(-2px); } .cart, .bigcard { transition: transform .15s; } }
 @media (max-width: 440px) { .jump a.wide-only { display: none; } }
