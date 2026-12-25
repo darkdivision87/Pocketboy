@@ -3,24 +3,10 @@ body.ipad { --ctl: 1; --ctl-op: .8; background: #0d0f16; }
 .ipadtag { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 4px 10px; border-radius: 999px; background: #2e64d6; color: #fff; font: 800 12px ui-monospace, Menlo, monospace; letter-spacing: 1px; }
 #loading .ipadtag { margin: 0; }
 
-/* Home: same layout as the phone, scaled up for a big touch screen */
-body.ipad #shelf { padding-left: calc(var(--sal) + 32px); padding-right: calc(var(--sar) + 32px); max-width: 1400px; }
-body.ipad .topnav { margin: 0 -32px; padding-left: 32px; padding-right: 32px; background: rgba(13,15,22,.82); }
-body.ipad .brandmark { font-size: 24px; }
-body.ipad .jump a { font-size: 16px; min-height: 44px; padding: 0 16px; }
-body.ipad .hub { margin-top: 30px; }
-body.ipad .sec-head h2 { font-size: 28px; }
-body.ipad .rail, body.ipad .genres { margin-left: -32px; margin-right: -32px; padding-left: 32px; padding-right: 32px; scroll-padding: 0 32px; }
-body.ipad .rail { gap: 18px; }
-body.ipad .bigcard { width: 380px; border-radius: 24px; }
-body.ipad .bigcard b { font-size: 24px; }
-body.ipad .mini { width: 104px; font-size: 14px; }
-body.ipad .mini img { width: 92px; height: 92px; border-radius: 22px; }
-body.ipad .search { min-height: 52px; font-size: 18px; }
-body.ipad .era-seg button { min-height: 46px; font-size: 16px; }
-body.ipad .genres button { min-height: 44px; font-size: 16px; padding: 0 18px; }
-body.ipad #grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 22px; }
-body.ipad .ipadtag { margin-left: 6px; font-size: 11px; padding: 3px 8px; }
+/* Home: same layout as the phone, a little roomier */
+html:has(body.ipad) { background: #0d0f16; }
+body.ipad #shelf { max-width: 1400px; }
+body.ipad .tools { background: rgba(13,15,22,.93); }
 
 /* Cards: picture icon on top, name under it */
 body.ipad .cart .t { font-size: 17px; }

@@ -32,7 +32,7 @@ h1,h2{margin:0;font-family:var(--d);font-weight:700;line-height:.95;letter-spaci
 #load{display:grid;place-items:center;background:var(--night);z-index:9;font:600 24px var(--d)}
 @media (max-height:480px){.pan{grid-template-columns:1fr 1fr;gap:8px}.pan h2,.pan p,.pan .go{grid-column:1/-1}.pan h2{font-size:34px}.pan p{font-size:14px}.b{min-height:44px;font-size:15px}#title{gap:10px}#title h1 span{display:inline}#stick{width:122px;height:122px}#btn button{width:82px;height:82px}#title p{display:none}}
 @media (max-width:640px){#title .b.go{width:100%}#stick{width:120px;height:120px}#btn button{width:80px;height:80px}#btn{gap:8px}}
-</style>
+#title{padding-left:calc(var(--sal,env(safe-area-inset-left,0px)) + 50px)!important}</style>
 </head>
 <body data-s="load">
 <canvas id="gl"></canvas>
@@ -47,5 +47,6 @@ h1,h2{margin:0;font-family:var(--d);font-weight:700;line-height:.95;letter-spaci
 ['gesturestart','gesturechange','gestureend','contextmenu','dblclick'].forEach(function(e){document.addEventListener(e,function(v){v.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(v){if(!v.target.closest||!v.target.closest('.pan'))v.preventDefault()},{passive:false});
 </script>
+<script src="../shared/home.js"></script>
 </body>
 </html>

@@ -21,43 +21,37 @@
 <main id="shelf" hidden>
   <header class="topnav">
     <a class="brandmark" href="#top" aria-label="PocketBoy home">POCKET<span>BOY</span></a>
-    <nav class="jump" aria-label="Sections">
-      <a href="#bigSec">HD Games</a>
-      <a href="#cartSec">Library</a>
-      <a class="wide-only" href="ipad/">iPad</a>
-    </nav>
-    <button id="shelfSettings" class="icon-btn" aria-label="Settings">&#9881;</button>
+    <nav class="jump" aria-label="Sections"><a href="#top" data-go="home" class="on">Home</a><a href="#cartSec" data-go="games">All games</a></nav>
+    <button id="shelfSettings" class="icon-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg></button>
   </header>
   <span id="top"></span>
 
   <section class="hub" id="bigSec">
-    <div class="sec-head"><h2>Big Games</h2><span class="sub">Full-screen HD &middot; best on iPad</span></div>
+    <div class="sec-head"><h1>New games</h1></div>
     <div class="rail big" id="bigRail"></div>
   </section>
 
-  <a class="feature ipadcard" href="ipad/">
-    <span class="fx-icon" aria-hidden="true"></span>
-    <span class="fx-text"><b>iPad Edition</b><span>Every cartridge full screen, with a touch joystick and bigger buttons</span></span>
-    <span class="fx-go" aria-hidden="true">&rsaquo;</span>
-  </a>
-
   <section class="hub" id="recentSec" hidden>
-    <div class="sec-head"><h2>Jump back in</h2></div>
+    <div class="sec-head"><h2>Keep playing</h2></div>
     <div class="rail" id="recent"></div>
   </section>
 
   <section class="hub" id="cartSec">
-    <div class="sec-head"><h2>Cartridge Library</h2><span class="sub" id="count"></span></div>
-    <div class="filters">
-      <label class="search"><span aria-hidden="true">&#9906;</span><input id="search" type="search" placeholder="Search games" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
-      <div class="seg era-seg" id="chips" role="tablist" aria-label="Console"></div>
+    <div class="sec-head"><h2>All games</h2><span class="sub" id="count" aria-live="polite"></span></div>
+    <div class="tools">
+      <div class="filters">
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+        <label class="sort"><span>Sort</span><select id="sort"><option value="new">Newest</option><option value="az">A to Z</option><option value="recent">Last played</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label>
+      </div>
+      <div class="genres" id="chips" role="group" aria-label="Type of game"></div>
+      <div class="genres" id="genres" role="group" aria-label="Genre"></div>
     </div>
-    <div class="genres" id="genres" aria-label="Genre"></div>
     <div id="grid"></div>
-    <div class="empty" id="empty" hidden>No games match.<button id="clearFilters" class="chip-btn">Show all games</button></div>
+    <div class="empty" id="empty" hidden><b>No games match</b>Try another word or clear the filters.<button id="clearFilters" class="chip-btn">Show all games</button></div>
   </section>
 
-  <footer class="hubfoot"><a href="ipad/">Open the iPad Edition</a></footer>
+  <footer class="hubfoot"><a href="ipad/">Switch to the iPad version, with full-screen cartridges</a></footer>
+  <nav class="tabbar" aria-label="PocketBoy"><button data-go="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10"/></svg>Home</button><button data-go="games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg>All games</button><button data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>Search</button><button data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg>Settings</button></nav>
 </main>
 
 <section id="detail" hidden>
@@ -73,7 +67,7 @@
 </section>
 
 <section id="console" hidden>
-  <div class="topbar"><span class="brand">POCKETBOY</span><button id="menuBtn" class="chip">&#9776; MENU</button></div>
+  <div class="topbar"><button id="homeBtn" class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10"/></svg>HOME</button><span class="brand">POCKETBOY</span><button id="menuBtn" class="chip">&#9776; MENU</button></div>
   <div class="bezel">
     <div class="bezel-top"><span class="led"></span><span>BATTERY</span><span class="sp"></span><span>PIXEL MATRIX + STEREO SOUND</span></div>
     <div class="screen-wrap"><canvas id="screen" width="160" height="144"></canvas><div id="lcdgrid"></div></div>
@@ -99,7 +93,7 @@
     <button id="resumeBtn" class="primary">RESUME</button>
     <button id="restartBtn">RESTART</button>
     <button id="settingsBtn">SETTINGS</button>
-    <button id="ejectBtn">EJECT CARTRIDGE</button>
+    <button id="ejectBtn">POCKETBOY HOME</button>
   </div>
 </section>
 

@@ -50,6 +50,24 @@ Read [`GAME_AUTHORING.md`](GAME_AUTHORING.md), copy `Games/PocketPong.swift`, an
 The same engine compiles to WebAssembly (`Web/`). GitHub Actions builds it and publishes it to the `gh-pages` branch; enable
 Settings > Pages > Deploy from a branch > `gh-pages` / root, then open `https://<user>.github.io/PocketBoy/` and use Add to Home Screen.
 
+## Finding your way around
+
+The home screen (`Web/site/index.html`, and `Web/site/ipad/` for the iPad edition) leads with the newest games, then what you played last, then every game with search, sorting (Newest, A to Z, Last played), console type and genre. When you add a game, give it an entry in `Web/site/catalog.js`: `BIG_GAMES` for an HD game (add `cover: 1` if its folder has a wide `cover.jpg`), or a date in the cartridge list. That date drives "Newest" and the New badge.
+
+Every big game loads `Web/site/games/shared/home.js`, which adds the same home tab on the left edge and asks before leaving. Cartridges have a Home button next to Menu, and the phone's Back gesture works too.
+
+## Golpe Maestro
+
+A Mexican fighting game (`Web/site/games/golpemaestro/`) with eight original fighters, eight stages, arcade, two-player and training modes. It opens in 2D arcade graphics; the title and pause menus switch to 3D. The 2D look is drawn from the same skeletons: `arcade.js` renders each fighter as a cel-shaded, ink-outlined sprite on a 270-line picture with held animation frames, `arcstage.js` paints the scrolling backgrounds, and `arcfx.js` draws effects and the HUD. Rebuild the fighters with `python3 Tools/golpemaestro/build_fighters.py Web/site/games/golpemaestro/models`.
+
+## Vega Boy
+
+A high-resolution 2D action platformer (`Web/site/games/vegaboy/`): five worlds, five bosses, and a power to win from each of the first four. Pure rules live in `physics.js` and `levels.js`; `gfx.js` handles the lit, layered picture and `art.js` draws every character in code.
+
+## Gabe of Galandria
+
+A cinematic sword-and-ledge adventure (`Web/site/games/galandria/`) with thirty minutes of night on the clock. `sim.js` holds all the rules without any drawing, so levels in `levels.js` can be checked by a solver. `anim.js` has the poses, `view.js` paints and lights the palace. Its characters come from the same builder: `python3 build_fighters.py ../../Web/site/games/galandria/models gabe watch regent`.
+
 ## Swell World
 
 `Web/site/games/swellworld/` is a three.js surfing game with eight breaks (Pipeline, Teahupo'o, Nazare, Jeffreys Bay, Uluwatu, Malibu, Snapper Rocks, Unstad).

@@ -52,7 +52,7 @@ body:not(.touch) #stick,body:not(.touch) #btn{display:none}
 @media (max-width:700px) and (orientation:portrait){.st{width:120px}#info .b{width:100%}#btn{transform:scale(.88);transform-origin:right bottom}#stick{width:118px;height:118px}}
 @media (max-height:480px){#title{gap:12px}#title h1{font-size:92px}#info p{font-size:14px}.b{min-height:46px;font-size:16px}#stick{width:122px;height:122px}#btn{transform:scale(.86);transform-origin:right bottom}.pan h2{font-size:38px}.pan p{font-size:15px}.pan{gap:8px}#map{gap:6px}}
 @media (max-height:480px){.pan{grid-template-columns:1fr 1fr}.pan>.big,.pan>h2,.pan>p,.pan>#list,.pan>.go{grid-column:1/-1}#list{grid-template-columns:auto 1fr auto 1fr!important}}
-body[data-s=pause] #msg{visibility:hidden}</style>
+body[data-s=pause] #msg{visibility:hidden}#title{padding-left:calc(var(--sal,env(safe-area-inset-left,0px)) + 50px)!important}</style>
 </head>
 <body data-s="load">
 <canvas id="gl"></canvas>
@@ -68,5 +68,6 @@ body[data-s=pause] #msg{visibility:hidden}</style>
 ['gesturestart','gesturechange','gestureend','contextmenu','dblclick'].forEach(function(e){document.addEventListener(e,function(v){v.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(v){if(!v.target.closest||!v.target.closest('.pan'))v.preventDefault()},{passive:false});
 </script>
+<script src="../shared/home.js"></script>
 </body>
 </html>

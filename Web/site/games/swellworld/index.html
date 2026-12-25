@@ -91,7 +91,7 @@ body.keys #stick,body.keys #btns{display:none}
 @media (max-width:760px) and (orientation:portrait){#pick{grid-template-columns:1fr}#pick .hd,#cards,#pick .ft{grid-column:1}#pick .hd{order:-2}#mapw{width:100%;order:-1;align-self:start}#pick .ft .cta{width:100%;margin:0}#prog{top:calc(var(--sat) + 8px)}#stick{width:112px;height:112px}#bJump{width:98px;height:98px}.act{width:74px;height:74px}.row{gap:10px}}
 @media (max-height:460px){#pick{gap:8px 18px;padding-top:calc(var(--sat) + 10px);padding-bottom:calc(var(--sab) + 10px)}#info h2{font-size:44px}#info .bl{display:none}#stats{margin-top:6px}#stats b{font-size:20px}#mapw{width:min(40vw,330px)}.card{min-height:56px;padding:8px 12px}.sec{min-height:44px}.cta{min-height:48px}#title h1{font-size:96px}#stick{width:112px;height:112px}#bJump{width:96px;height:96px}.act{width:74px;height:74px}.pan{padding:18px}.pan h2{margin-bottom:10px;font-size:34px}#judge b{font-size:64px}#sheet{font-size:15px;gap:3px 18px;margin-bottom:12px}}
 @media (prefers-reduced-motion:reduce){#trick.go{animation-duration:1.2s}}
-</style>
+#title{padding-left:calc(var(--sal,env(safe-area-inset-left,0px)) + 50px)!important}</style>
 </head>
 <body data-s="load">
 <canvas id="gl"></canvas>
@@ -107,5 +107,6 @@ body.keys #stick,body.keys #btns{display:none}
 ['gesturestart','gesturechange','gestureend','contextmenu','dblclick'].forEach(function(e){document.addEventListener(e,function(v){v.preventDefault()},{passive:false})});
 document.addEventListener('touchmove',function(v){if(!v.target.closest||!v.target.closest('#cards,.pan'))v.preventDefault()},{passive:false});
 </script>
+<script src="../shared/home.js"></script>
 </body>
 </html>
