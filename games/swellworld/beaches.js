@@ -1,0 +1,47 @@
+// Eight breaks around the world. Everything that makes one feel different lives here: wave shape, water, light and land.
+// dir 'left' is the native direction; 'right' beaches are mirrored on the way to the screen.
+import * as THREE from 'three';
+const sun = (az, el) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; return new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)).normalize(); };   // az 0 = down the line, 90 = out to sea
+
+export const BEACHES = [
+  { id: 'pipeline', name: 'Pipeline', place: 'Oahu, Hawaii', dir: 'left', blurb: 'Throwing barrels over a shallow reef', level: 3, lat: 21.66, lon: -158.05,
+    wave: { H: 6, hollow: .95, bend: .42, barrel: 2.5, speed: 13.5 }, sunDir: sun(48, 27), sunCol: [3.5, 2.95, 2.25], amb: [.46, .62, .86], haze: 5200, shore: 250,
+    water: { deep: [.006, .05, .10], scat: [.05, .62, .66], abs: [.62, .115, .10], reef: [.40, .36, .22], foam: [1, .97, .92], depth: 7 },
+    sky: { zen: [.10, .27, .66], hor: [.62, .74, .86], glow: [1.5, 1.15, .74], lit: [1.75, 1.6, 1.42], dark: [.40, .47, .62], disc: [30, 26, 19], cover: .39, cirrus: .55, seed: 3.1 },
+    land: { type: 'fluted', base: 60, peak: 560, rock: [.10, .085, .065], green: [.075, .13, .03], green2: [.15, .20, .05], sand: [.72, .58, .40], palms: 150, houses: 14, islets: 1 }, suit: 'boardies', music: { root: 'D', bpm: 112, seed: 5 } },
+  { id: 'teahupoo', name: "Teahupo'o", place: 'Tahiti, French Polynesia', dir: 'left', blurb: 'The heaviest slab on Earth', level: 5, lat: -17.85, lon: -149.25,
+    wave: { H: 7, hollow: 1, bend: .6, barrel: 3.3, speed: 15 }, sunDir: sun(62, 40), sunCol: [3.7, 3.35, 2.8], amb: [.44, .66, .92], haze: 4300, shore: 420,
+    water: { deep: [.004, .075, .125], scat: [.03, .74, .74], abs: [.60, .075, .07], reef: [.52, .50, .30], foam: [1, 1, 1], depth: 4.2, chop: .8, after: .7 },
+    sky: { zen: [.07, .27, .72], hor: [.60, .77, .90], glow: [1.0, .9, .72], lit: [1.9, 1.85, 1.75], dark: [.42, .50, .64], disc: [32, 30, 26], cover: .50, cloudH: 1900, cirrus: .25, seed: 11.4 },
+    land: { type: 'fluted', base: 110, peak: 760, rock: [.085, .08, .07], green: [.045, .115, .03], green2: [.10, .19, .045], sand: [.30, .27, .22], palms: 220, houses: 6, mist: 1 }, suit: 'boardies', music: { root: 'E', bpm: 118, seed: 21 } },
+  { id: 'nazare', name: 'Nazaré', place: 'Praia do Norte, Portugal', dir: 'right', blurb: 'Skyscraper swell below the red lighthouse', level: 5, lat: 39.6, lon: -9.08,
+    wave: { H: 19, hollow: .3, bend: .5, barrel: 1.4, speed: 22 }, sunDir: sun(70, 22), sunCol: [2.7, 2.45, 2.1], amb: [.52, .62, .74], haze: 1900, shore: 420,
+    water: { deep: [.010, .055, .085], scat: [.08, .50, .48], abs: [.26, .085, .095], reef: [.25, .22, .15], foam: [1, .99, .97], depth: 16, chop: 1.25, after: 1.15 },
+    sky: { zen: [.20, .32, .50], hor: [.72, .74, .74], glow: [1.0, .80, .55], lit: [1.35, 1.3, 1.24], dark: [.44, .48, .55], disc: [20, 18, 15], cover: .62, cloudH: 1300, cirrus: .8, seed: 6.6 },
+    land: { type: 'headland', base: 70, peak: 105, rock: [.34, .24, .15], green: [.13, .14, .05], green2: [.20, .18, .08], sand: [.64, .50, .33], lighthouse: 1, houses: 60 }, suit: 'fullsuit', music: { root: 'A', bpm: 128, seed: 44, dark: 1 } },
+  { id: 'jbay', name: 'Jeffreys Bay', place: 'Eastern Cape, South Africa', dir: 'right', blurb: 'An endless, racing point break', level: 3, lat: -34.05, lon: 24.93,
+    wave: { H: 4.6, hollow: .8, bend: .28, barrel: 2.2, speed: 13 }, sunDir: sun(38, 17), sunCol: [3.6, 2.6, 1.6], amb: [.44, .55, .74], haze: 3600, shore: 150,
+    water: { deep: [.010, .075, .115], scat: [.06, .66, .60], abs: [.45, .10, .105], reef: [.30, .25, .15], foam: [1, .96, .89], depth: 6 },
+    sky: { zen: [.10, .25, .58], hor: [.72, .62, .52], glow: [1.0, .60, .26], lit: [1.8, 1.45, 1.1], dark: [.45, .44, .52], disc: [32, 23, 13], cover: .33, cirrus: 1, seed: 18.2 },
+    land: { type: 'dunes', base: 16, peak: 190, rock: [.26, .19, .11], green: [.12, .14, .045], green2: [.24, .22, .09], sand: [.80, .62, .40], shrubs: 500, houses: 40 }, exp: .80, suit: 'fullsuit', music: { root: 'G', bpm: 116, seed: 9 } },
+  { id: 'uluwatu', name: 'Uluwatu', place: 'Bali, Indonesia', dir: 'left', blurb: 'Sunset lines under the cliff temple', level: 3, lat: -8.81, lon: 115.09,
+    wave: { H: 5, hollow: .85, bend: .4, barrel: 2.3, speed: 12.5 }, sunDir: sun(40, 8.5), sunCol: [4.0, 1.95, .85], amb: [.46, .42, .62], haze: 3600, shore: 190,
+    water: { deep: [.022, .065, .13], scat: [.10, .56, .56], abs: [.42, .105, .12], reef: [.34, .26, .16], foam: [1, .93, .88], depth: 5 },
+    sky: { zen: [.15, .19, .46], hor: [1.05, .56, .34], glow: [2.5, 1.0, .34], lit: [2.0, 1.02, .62], dark: [.40, .28, .40], disc: [40, 18, 6], cover: .40, cirrus: 1.2, seed: 27.3 },
+    land: { type: 'cliff', base: 72, peak: 92, rock: [.46, .37, .26], green: [.07, .11, .03], green2: [.14, .16, .05], sand: [.74, .60, .42], temple: 1, palms: 90, shrubs: 300 }, suit: 'boardies', music: { root: 'F', bpm: 100, seed: 63 } },
+  { id: 'malibu', name: 'Malibu', place: 'California, USA', dir: 'right', blurb: 'Mellow golden-hour walls beside the pier', level: 1, lat: 34.03, lon: -118.68,
+    wave: { H: 3, hollow: .22, bend: .3, barrel: 1.3, speed: 9.5 }, sunDir: sun(30, 13), sunCol: [3.7, 2.35, 1.3], amb: [.50, .54, .68], haze: 3000, shore: 125,
+    water: { deep: [.012, .07, .11], scat: [.08, .58, .54], abs: [.40, .10, .115], reef: [.42, .34, .21], foam: [1, .95, .88], depth: 5, chop: .85, after: .8 },
+    sky: { zen: [.13, .27, .60], hor: [.86, .60, .46], glow: [1.15, .58, .22], lit: [1.8, 1.3, .95], dark: [.50, .43, .50], disc: [34, 21, 10], cover: .24, cirrus: 1.1, seed: 33.7 },
+    land: { type: 'hills', base: 24, peak: 260, rock: [.30, .22, .13], green: [.17, .15, .06], green2: [.33, .26, .12], sand: [.80, .65, .46], pier: 1, palms: 60, houses: 70, shrubs: 350 }, exp: .78, suit: 'springsuit', music: { root: 'C', bpm: 104, seed: 15 } },
+  { id: 'snapper', name: 'Snapper Rocks', place: 'Gold Coast, Australia', dir: 'right', blurb: 'The Superbank, with a skyline view', level: 2, lat: -28.16, lon: 153.55,
+    wave: { H: 4, hollow: .75, bend: .3, barrel: 2.4, speed: 11.5 }, sunDir: sun(58, 34), sunCol: [3.7, 3.25, 2.6], amb: [.46, .66, .92], haze: 4600, shore: 145,
+    water: { deep: [.008, .07, .11], scat: [.06, .72, .66], abs: [.52, .085, .085], reef: [.74, .64, .42], foam: [1, 1, .97], depth: 3.6, chop: .9 },
+    sky: { zen: [.08, .28, .72], hor: [.64, .80, .92], glow: [1.1, .95, .74], lit: [1.85, 1.78, 1.68], dark: [.46, .54, .68], disc: [30, 28, 23], cover: .38, cirrus: .4, seed: 41.9 },
+    land: { type: 'dunes', base: 9, peak: 60, rock: [.20, .17, .13], green: [.09, .13, .04], green2: [.17, .20, .07], sand: [.90, .78, .56], city: 1, shrubs: 260, palms: 70 }, suit: 'boardies', music: { root: 'D', bpm: 122, seed: 71 } },
+  { id: 'unstad', name: 'Unstad', place: 'Lofoten Islands, Norway', dir: 'right', blurb: 'Arctic peelers beneath the northern lights', level: 4, lat: 68.27, lon: 13.59,
+    wave: { H: 4.6, hollow: .7, bend: .4, barrel: 2.1, speed: 12 }, sunDir: sun(52, 15), sunCol: [.62, 1.05, 1.02], amb: [.10, .23, .27], haze: 5200, shore: 210,
+    water: { deep: [.006, .03, .05], scat: [.05, .52, .46], abs: [.36, .095, .11], reef: [.16, .17, .16], foam: [.95, 1, 1], depth: 7 },
+    sky: { zen: [.010, .022, .062], hor: [.07, .14, .19], glow: [.16, .24, .26], lit: [.20, .30, .34], dark: [.02, .035, .055], disc: [7, 8, 8.5], cover: .12, cirrus: 0, aurora: 1.5, stars: 1.6, seed: 52.5 },
+    land: { type: 'arctic', base: 90, peak: 720, rock: [.10, .105, .12], green: [.10, .11, .07], green2: [.13, .13, .08], sand: [.44, .44, .44], snow: 1, houses: 16, lit: 1 }, suit: 'fullsuit', music: { root: 'B', bpm: 96, seed: 88, dark: 1 } }
+];

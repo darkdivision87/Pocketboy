@@ -1,0 +1,15 @@
+{
+  "name": "Sova's Math School",
+  "short_name": "Sova Math",
+  "description": "Russian-method math lessons for kids ages 4 to 10, taught by Sova the owl.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff4e0",
+  "theme_color": "#fff4e0",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

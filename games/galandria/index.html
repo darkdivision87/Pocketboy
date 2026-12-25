@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gabe of Galandria</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gabe of Galandria">
+<meta name="theme-color" content="#07050f">
+<meta name="description" content="A torch-lit palace, a stolen sunrise and thirty minutes of night. A cinematic sword-and-ledge adventure.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+:root{--d:"Palatino","Palatino Linotype","Book Antiqua","URW Palladio L",Georgia,serif;--s:"Avenir Next","SF Pro Text",system-ui,-apple-system,"Segoe UI",sans-serif;--ink:#fff2d8;--gold:#ffc65a;--night:#07050f;--pan:rgba(16,11,34,.82);--line:rgba(255,214,140,.32);
+--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--s);position:fixed;inset:0;touch-action:none;overscroll-behavior:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.scr{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .35s;padding:calc(var(--sat) + 22px) calc(var(--sar) + 28px) calc(var(--sab) + 22px) calc(var(--sal) + 28px)}
+body[data-s=title] #title,body[data-s=play] #hud,body[data-s=pause] #hud,body[data-s=pause] #pause,body[data-s=win] #win,body[data-s=load] #load{opacity:1}
+body[data-s=title] #title .b,body[data-s=play] #hud button,body[data-s=pause] #pause .b,body[data-s=win] #win .b{pointer-events:auto}
+h1,h2{margin:0;font-family:var(--d);font-weight:700;line-height:.95;letter-spacing:-.01em;text-wrap:balance}
+.b{min-height:52px;padding:0 22px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:17px;background:var(--pan);border:1.5px solid var(--line);color:inherit;text-decoration:none}.b.go{background:var(--gold);color:#2a1608;border-color:transparent;font-family:var(--d);font-size:22px}.b:active{transform:scale(.97)}.b i{font-style:normal;opacity:.7;font-weight:500}
+#title{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;background:linear-gradient(0deg,rgba(7,5,15,.92),rgba(7,5,15,.25) 60%,rgba(7,5,15,.45))}#title h1{font-size:clamp(50px,15vmin,150px)}#title h1 span{display:block;color:var(--gold)}#title p{margin:0;font-size:clamp(16px,2.3vmin,21px);line-height:1.45;max-width:46ch}.row{display:flex;gap:10px;flex-wrap:wrap}
+#msg{position:absolute;left:8%;right:8%;top:24%;text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 2px 14px #000,0 0 3px #000}#msg b{display:block;font-family:var(--d);font-size:clamp(30px,6.4vmin,64px);line-height:1}#msg span{display:block;margin:10px auto 0;font-size:clamp(15px,2.2vmin,20px);max-width:44ch;line-height:1.4}body[data-s=pause] #msg{visibility:hidden}
+#pz{position:absolute;right:calc(var(--sar) + 18px);top:calc(var(--sat) + 14px);width:46px;height:46px;border-radius:50%;background:var(--pan);border:1.5px solid var(--line);display:grid;place-items:center}#pz svg{width:18px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#stick{position:absolute;left:calc(var(--sal) + 26px);bottom:calc(var(--sab) + 24px);width:140px;height:140px;border-radius:50%;background:rgba(7,5,15,.35);border:1.5px solid var(--line)}#stick i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:rgba(255,242,216,.8)}
+#btn{position:absolute;right:calc(var(--sar) + 22px);bottom:calc(var(--sab) + 26px);display:flex;gap:14px;align-items:flex-end}#btn button{width:92px;height:92px;border-radius:50%;background:rgba(16,11,34,.66);border:2px solid var(--line);font-weight:600;font-size:16px}#btn button.dn{background:var(--gold);color:#2a1608}#btn [data-k=up]{margin-bottom:44px}body:not(.touch) #stick,body:not(.touch) #btn{display:none}
+#pause,#win{display:grid;place-items:center;background:rgba(7,5,15,.7)}.pan{width:min(100%,540px);max-height:100%;overflow:auto;display:grid;gap:10px;text-align:center;touch-action:pan-y}.pan h2{font-size:clamp(42px,9vmin,84px)}.pan p{margin:0 0 6px;font-size:17px;line-height:1.5}
+#load{display:grid;place-items:center;background:var(--night);z-index:9;font:600 24px var(--d)}
+@media (max-height:480px){.pan{grid-template-columns:1fr 1fr;gap:8px}.pan h2,.pan p,.pan .go{grid-column:1/-1}.pan h2{font-size:34px}.pan p{font-size:14px}.b{min-height:44px;font-size:15px}#title{gap:10px}#title h1 span{display:inline}#stick{width:122px;height:122px}#btn button{width:82px;height:82px}#title p{display:none}}
+@media (max-width:640px){#title .b.go{width:100%}#stick{width:120px;height:120px}#btn button{width:80px;height:80px}#btn{gap:8px}}
+#title{padding-left:calc(var(--sal,env(safe-area-inset-left,0px)) + 50px)!important}</style>
+</head>
+<body data-s="load">
+<canvas id="gl"></canvas>
+<div id="title" class="scr"><h1>Gabe <span>of Galandria</span></h1><p>The Regent locked the sunrise in an hourglass. Climb out of the cells, cross the roofs and take it back.</p><div class="row"><button id="go" class="b go">Play</button><button id="new" class="b">Start over</button><button class="b dif"></button><button class="b clk"></button><button class="b mute"></button><a class="b" href="../../">PocketBoy home</a></div></div>
+<div id="hud" class="scr"><button id="pz" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14"/></svg></button><div id="msg"></div><div id="stick"><i></i></div><div id="btn"><button data-k="act">Strike</button><button data-k="up">Jump</button></div></div>
+<div id="pause" class="scr"><div class="pan"><h2>Paused</h2><p id="how"></p><button class="b go" id="res">Resume</button><button class="b" id="rs">Restart level</button><button class="b dif"></button><button class="b clk"></button><button class="b mute"></button><button class="b" id="lv">Title screen</button><a class="b" href="../../">PocketBoy home</a></div></div>
+<div id="win" class="scr"><div class="pan"><h2 id="wt"></h2><p id="wp"></p><button class="b go" id="nx">Title screen</button><a class="b" href="../../">PocketBoy home</a></div></div>
+<div id="load" class="scr"><span>Lighting the torches</span></div>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/addons/"}}</script>
+<script type="module" src="game.js"></script>
+<script>
+['gesturestart','gesturechange','gestureend','contextmenu','dblclick'].forEach(function(e){document.addEventListener(e,function(v){v.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(v){if(!v.target.closest||!v.target.closest('.pan'))v.preventDefault()},{passive:false});
+</script>
+<script src="../shared/home.js"></script>
+</body>
+</html>
