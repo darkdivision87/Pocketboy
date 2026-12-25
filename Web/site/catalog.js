@@ -3,7 +3,7 @@
 export const BIG_GAMES = [
   { id: 'galandria', cover: 1, added: '2026-12-25T14:00', genre: 'platformer', title: 'Gabe of Galandria', blurb: 'Leap, climb and duel through a torch-lit palace' },
   { id: 'vegaboy', cover: 1, added: '2026-12-25T13:30', genre: 'platformer', title: 'Vega Boy', blurb: 'A fallen star shoots its way back to the sky' },
-  { id: 'golpemaestro', cover: 1, added: '2026-12-25T13:00', genre: 'fighting', title: 'Golpe Maestro', blurb: 'Eight Mexican fighters, one 2D arcade crown' },
+  { id: 'golpemaestro', cover: 1, added: '2026-12-25T13:00', genre: 'fighting', title: 'Golpe Maestro', blurb: 'Nineteen fighters, one 2D arcade crown' },
   { id: 'swellworld', cover: 1, added: '2026-12-25T11:53', genre: 'racing', title: 'Swell World', blurb: 'Surf eight great waves around the world' },
   { id: 'sovamath', added: '2026-12-18T09:52', genre: 'learning', title: "Sova's Math School", blurb: 'Russian-method math lessons for ages 4-10' },
   { id: 'blockypark', added: '2026-11-14T18:19', genre: 'adventure', title: 'Blocky Park', blurb: 'Dress up your buddy and play mini-games' },

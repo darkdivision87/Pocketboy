@@ -58,7 +58,7 @@ Every big game loads `Web/site/games/shared/home.js`, which adds the same home t
 
 ## Golpe Maestro
 
-A Mexican fighting game (`Web/site/games/golpemaestro/`) with eight original fighters, eight stages, arcade, two-player and training modes. It opens in 2D arcade graphics; the title and pause menus switch to 3D. The 2D look is drawn from the same skeletons: `arcade.js` renders each fighter as a cel-shaded, ink-outlined sprite on a 270-line picture with held animation frames, `arcstage.js` paints the scrolling backgrounds, and `arcfx.js` draws effects and the HUD. Rebuild the fighters with `python3 Tools/golpemaestro/build_fighters.py Web/site/games/golpemaestro/models`.
+A Mexican fighting game (`Web/site/games/golpemaestro/`) with nineteen fighters, eleven stages (eight in Mexico, plus Buenos Aires, Rio de Janeiro and Cusco), original cumbia, cumbia villera, mariachi, huayno and samba music generated in `band.js`, arcade, two-player and training modes. It opens in 2D arcade graphics; the title and pause menus switch to 3D. The 2D look is drawn from the same skeletons: `arcade.js` renders each fighter as a cel-shaded, ink-outlined sprite on a 270-line picture with held animation frames, `arcstage.js` paints the scrolling backgrounds, and `arcfx.js` draws effects and the HUD. Rebuild the fighters with `python3 Tools/golpemaestro/build_fighters.py Web/site/games/golpemaestro/models`.
 
 ## Vega Boy
 
