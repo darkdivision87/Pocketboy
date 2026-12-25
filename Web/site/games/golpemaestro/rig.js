@@ -13,8 +13,8 @@ export const mkPose = (o, b = BASE) => { const r = {}; for (const k in b) { cons
 export function mixPose(a, b, t, out) { for (const k in b) { const v = b[k]; if (Array.isArray(v)) { const o = out[k], p = a[k]; o[0] = lerp(p[0], v[0], t); o[1] = lerp(p[1], v[1], t); o[2] = lerp(p[2], v[2], t); } else out[k] = lerp(a[k], v, t); } return out; }
 
 const cache = {};
-export async function loadModel(id) {
-  if (cache[id]) return cache[id]; const r = await fetch(new URL('./models/' + id + '.bin', import.meta.url)); if (!r.ok) throw new Error('model ' + id); const buf = await r.arrayBuffer(), dv = new DataView(buf), n = dv.getUint32(0, true), ni = dv.getUint32(4, true); let o = 8; const take = (T, c) => { const a = new T(buf, o, c); o += a.byteLength; o += (4 - o % 4) % 4; return a; };
+export async function loadModel(id, base = import.meta.url) {
+  if (cache[id]) return cache[id]; const r = await fetch(new URL('./models/' + id + '.bin', base)); if (!r.ok) throw new Error('model ' + id); const buf = await r.arrayBuffer(), dv = new DataView(buf), n = dv.getUint32(0, true), ni = dv.getUint32(4, true); let o = 8; const take = (T, c) => { const a = new T(buf, o, c); o += a.byteLength; o += (4 - o % 4) % 4; return a; };
   const p = take(Int16Array, n * 3), nn = take(Int8Array, n * 3), wi = take(Uint8Array, n * 4), ww = take(Uint8Array, n * 4), c = take(Uint8Array, n * 3), k = take(Uint8Array, n), ix = take(Uint16Array, ni); const g = new THREE.BufferGeometry(), lin = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) lin[i] = Math.pow(c[i] / 255, 2.2);
   g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(p, (v) => v / 16000), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(nn, (v) => v / 127), 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(wi), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(ww), 4, true)); g.setAttribute('color', new THREE.BufferAttribute(lin, 3)); g.setAttribute('aK', new THREE.BufferAttribute(Float32Array.from(k), 1)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(ix), 1)); return cache[id] = g;
 }

@@ -99,6 +99,20 @@ def fierro(p, m):
     return [(0, '#a8714a', smin(b, h, .022), 0), (3, '#2b1c14', np.minimum(beard, mus), 'head'), (2, '#f0a017', helm, 'head'), (6, '#fff0b0', vis, 'head'), (1, '#33506e', np.minimum(np.minimum(ov, bib), strap), 0), (2, '#c9cfd6', ell(m, V(.115, 1.275, .165), (.016, .016, .008)), 'chest'), (4, '#5a3a22', gloves(m, b, .50, .014), 0), (4, '#2a1c14', boots(m, b, .30, .016), 0), (4, '#5a3a22', belt(m, b, 1.0, .028, .024), 'hips'), (2, '#c9cfd6', box(p, V(0, 1.0, .178), (.045, .034, .010), .008), 'hips')]
 CAST = dict(rayo=rayo, itzel=itzel, ocelotl=ocelotl, valentina=valentina, tepito=tepito, catrina=catrina, tajin=tajin, fierro=fierro); DROP = {}
 
+def gabe(p, m):
+    b = body(m, bld(chest=1.0, waist=.88, arm=1.0, leg=.98, neck=.98)); h = head(m, 0, .96); hr = cap(p, m, 1.05, 1.5); hr = smin(hr, ell(p, V(.02, 1.745, .045), (.065, .032, .055)) + hairn(p, 1.4), .02); hr = smin(hr, ell(p, V(0, 1.60, -.085), (.07, .07, .04)) + hairn(p, 1.4), .03)
+    shirt = neckhole(grow(b, .015, .99, 1.52, m, None, .56), p); vest = np.maximum(neckhole(grow(b, .026, 1.03, 1.52, m, None, .185), p), np.where(p[..., 2] > 0, .058 - m[..., 0], -1)); sash = belt(m, b, 1.0, .045, .032); tr = pants(m, b, .30, 1.0, .030, .0); tr = smin(tr, np.maximum(cone(m, V(.105, .70, 0), V(.112, .42, -.01), .098, .080), .30 - m[..., 1]), .03)
+    return [(0, '#c48a5e', smin(b, h, .022), 0), (3, '#7a3a1c', hr, 'head'), (1, '#f6ecd4', shirt, 0), (1, '#1d7f86', vest, 0), (1, '#c8283a', sash, 0), (1, '#33406e', tr, 0), (4, '#7a4626', boots(m, b, .34, .014), 0), (2, '#f0b840', grow(b, .013, 1.2, 1.6, m, .58, .70), 0), (2, '#f0b840', ell(p, V(0, 1.0, .125), (.035, .030, .014)), 'hips')]
+def watch(p, m):
+    b = body(m, bld(chest=1.12, waist=1.0, arm=1.10, leg=1.05, neck=1.1)); h = head(m, 0, 1.0); hel = ell(m, V(0, 1.678, -.012), (.104, .118, .120)); hel = smin(hel, cone(m, V(0, 1.77, -.01), V(0, 1.90, -.03), .045, .006), .05); hel = np.maximum(hel, -ell(m, V(0, 1.640, .12), (.070, .030, .07))); hel = np.maximum(hel, 1.555 - p[..., 1]); q = np.hypot(p[..., 0], p[..., 1] - 1.80); cres = np.maximum(np.maximum(np.abs(p[..., 2] - .10) - .010, q - .072), .058 - np.hypot(p[..., 0], p[..., 1] - 1.822))
+    pl = smin(grow(b, .024, 1.16, 1.52, m, None, .20), ell(m, V(.205, 1.425, -.01), (.105, .070, .095)), .02); pl = neckhole(pl, p)
+    return [(0, '#a06c48', smin(b, h, .022), 0), (2, '#6a7698', hel, 'head'), (2, '#ffd050', cres, 'head'), (1, '#4a2a6c', grow(b, .014, .98, 1.40, m, None, .60), 0), (2, '#7c88ac', pl, 0), (1, '#5c347e', skirt(p, 1.03, .62, .170, .235, .010, .010), None), (2, '#ffd050', belt(m, b, 1.02, .022, .038), 0), (1, '#2a2440', pants(m, b, .20, .99, .016, .0), 0), (4, '#2e2226', boots(m, b, .42, .016), 0), (4, '#3a2a30', gloves(m, b, .56, .014), 0)]
+def regent(p, m):
+    b = body(m, bld(chest=1.02, waist=.96, arm=.96, leg=1., neck=.95)); h = head(m, 0, .92); beard = ell(m, V(0, 1.548, .085), (.046, .050, .032)); beard = smin(beard, cone(p, V(0, 1.53, .09), V(0, 1.36, .115), .030, .006), .03) + hairn(p, .4); brow = cone(m, V(.012, 1.676, .098), V(.058, 1.694, .080), .008, .005)
+    cr = np.maximum(shell(cone(p, V(0, 1.72, -.015), V(0, 1.86, -.02), .098, .118), .009), np.maximum(1.715 - p[..., 1], p[..., 1] - 1.775 - .055 * np.abs(np.cos(np.arctan2(p[..., 0], p[..., 2] + .015) * 4)))); col = np.maximum(shell(cone(m, V(0, 1.44, -.03), V(0, 1.74, -.10), .11, .20), .009), np.maximum(p[..., 2] + .02, 1.45 - p[..., 1])); col = np.maximum(col, p[..., 1] - 1.70)
+    robe = neckhole(grow(b, .020, 1.0, 1.52, m, None, .60), p); sl = np.maximum(shell(cone(m, V(.42, 1.40, -.01), V(.70, 1.37, 0), .070, .125), .008), np.maximum(.40 - m[..., 0], m[..., 0] - .68)); trim = np.maximum(np.abs(p[..., 0]) - .030, np.maximum(robe - .012, -p[..., 2]))
+    return [(0, '#c49a80', smin(b, h, .022), 0), (3, '#d8d4e4', np.minimum(beard, brow), 'head'), (2, '#ffc83a', cr, 'head'), (1, '#c02a5c', col, 'chest'), (1, '#2a1c5c', robe, 0), (1, '#2a1c5c', sl, 0), (2, '#ffc83a', trim, 0), (1, '#2a1c5c', skirt(p, 1.04, .10, .165, .33, .010, .014), None), (2, '#ffc83a', np.maximum(skirt(p, 1.04, .10, .165, .33, .013, .014), p[..., 1] - .15), None), (2, '#ffc83a', belt(m, b, 1.02, .03, .034), 0), (4, '#1c1430', boots(m, b, .25), 0)]
+GABE = dict(gabe=gabe, watch=watch, regent=regent)   # Gabe of Galandria uses the same body
 def weights(v):
     W = []
     for n in BONES:
@@ -112,7 +126,7 @@ def skirtw(v):
 def make(name, out):
     lo = V(-.90, -.012, -.36); hi = V(.90, 1.96, .36); n = np.ceil((hi - lo) / H).astype(int); ax = [lo[i] + H * np.arange(n[i], dtype=np.float32) for i in range(3)]; F = None
     for i0 in range(0, n[0], 24):
-        P = np.stack(np.meshgrid(ax[0][i0:i0 + 24], ax[1], ax[2], indexing='ij'), -1).astype(np.float32); m = P.copy(); m[..., 0] = np.abs(m[..., 0]); r = CAST[name](P, m)
+        P = np.stack(np.meshgrid(ax[0][i0:i0 + 24], ax[1], ax[2], indexing='ij'), -1).astype(np.float32); m = P.copy(); m[..., 0] = np.abs(m[..., 0]); r = {**CAST, **GABE}[name](P, m)
         if F is None: F = [[] for _ in r]; meta = [(x[0], x[1], x[3]) for x in r]
         for k, x in enumerate(r): F[k].append(np.asarray(x[2], np.float32))
     F = [np.concatenate(x, 0) for x in F]; hide = DROP.get(name)
