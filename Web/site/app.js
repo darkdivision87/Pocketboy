@@ -30,6 +30,7 @@ const recent = load('pb.recent', { list: [] });
 const BIG_GAMES = [
   { id: 'sovamath', genre: 'learning', title: "Sova's Math School", blurb: 'Russian-method math lessons for ages 4-10' },
   { id: 'robotrampage', genre: 'shooter', title: 'Robot Rampage', blurb: 'Blast toy robots in a neon factory' },
+  { id: 'swellworld', genre: 'racing', title: 'Swell World', blurb: 'Surf eight great waves around the world' },
   { id: 'foxdash', genre: 'platformer', title: 'Fox Dash', blurb: 'Run, jump and spin-dash through wild worlds' },
   { id: 'skyslide', genre: 'racing', title: 'Sky Slide', blurb: 'Zoom down the slide, then fly!' },
   { id: 'blockypark', genre: 'adventure', title: 'Blocky Park', blurb: 'Dress up your buddy and play mini-games' },
