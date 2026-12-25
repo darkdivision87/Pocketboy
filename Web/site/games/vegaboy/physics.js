@@ -1,0 +1,23 @@
+// Movement shared by the game and the automated level checker.
+import { TS, ROWS } from './levels.js';
+export const PH = { run: 6.4, acc: .9, fr: .72, g: .74, jump: 17.2, cut: .45, maxF: 17, dash: 15.5, dashT: 13, wallV: 3.2, wjx: 9.2, wjy: 15.6, coy: 7, buf: 8, w: 40, h: 92 };
+export const tile = (L, c, r) => c < 0 || c >= L.W ? 1 : r < 0 ? 0 : r >= L.H ? 0 : L.t[r * L.W + c];
+const solid = (L, c, r) => { const t = tile(L, c, r); return t === 1 || (t === 5 && !(L.crumble.get(r * L.W + c) > 26)); };
+export function moveBody(L, b, dt = 1) { // b: x centre, y feet, w, h, vx, vy
+  b.hitL = b.hitR = b.hitU = false; const was = b.ground; b.ground = false; const hw = b.w / 2; b.x += b.vx * dt; let r0 = Math.floor((b.y - b.h + 1) / TS), r1 = Math.floor((b.y - 1) / TS);
+  if (b.vx > 0 || b.push > 0) { const c = Math.floor((b.x + hw) / TS); for (let r = r0; r <= r1; r++) if (solid(L, c, r)) { b.x = c * TS - hw - .01; b.hitR = true; b.vx = Math.min(0, b.vx); break; } } if (b.vx < 0 || b.push < 0) { const c = Math.floor((b.x - hw) / TS); for (let r = r0; r <= r1; r++) if (solid(L, c, r)) { b.x = (c + 1) * TS + hw + .01; b.hitL = true; b.vx = Math.max(0, b.vx); break; } }
+  const py = b.y; b.y += b.vy * dt; const c0 = Math.floor((b.x - hw + 2) / TS), c1 = Math.floor((b.x + hw - 2) / TS);
+  if (b.vy >= 0) { const r = Math.floor(b.y / TS); for (let c = c0; c <= c1; c++) { const t = tile(L, c, r); if (solid(L, c, r) || (t === 2 && py <= r * TS + .5 && !b.drop)) { b.y = r * TS; b.vy = 0; b.ground = true; if (t === 5) { const k = r * L.W + c; if (!L.crumble.has(k)) L.crumble.set(k, 1); } } } } else { const r = Math.floor((b.y - b.h) / TS); for (let c = c0; c <= c1; c++) if (solid(L, c, r)) { b.y = (r + 1) * TS + b.h; b.vy = 0; b.hitU = true; break; } }
+  b.on = null; if (b.vy >= 0 && !b.drop) for (const m of L.movers) if (b.x + hw > m.x && b.x - hw < m.x + m.w && py <= m.y - (m.dy || 0) + 6 && b.y >= m.y - 2 && b.y < m.y + 34) { b.y = m.y; b.vy = 0; b.ground = true; b.on = m; } return was;
+}
+export function stepMovers(L, t) { for (const m of L.movers) { const s = Math.sin(t * .021 + m.ph), ox = m.x, oy = m.y; if (m.k === 'M') m.x = m.x0 + s * m.a; else m.y = m.y0 - (s * .5 + .5) * m.a * 2; m.dx = m.x - ox; m.dy = m.y - oy; } for (const [k, v] of L.crumble) { L.crumble.set(k, v + 1); if (v > 190) L.crumble.delete(k); } }
+// p extends a body with timers; i: {x, jump, jumpP, dashP, down}
+export function stepPlayer(L, p, i) {
+  if (p.on) { p.x += p.on.dx; if (p.on.dy > 0) p.y += p.on.dy; } p.coy = p.ground ? PH.coy : p.coy - 1; p.buf = i.jumpP ? PH.buf : p.buf - 1; p.lock--; p.cd--; p.drop = i.down && i.jumpP && p.ground; if (p.drop) { p.y += 3; p.buf = 0; p.coy = 0; } const ev = {};
+  if (i.dashP && p.cd <= 0 && (p.ground || !p.aird)) { p.dash = PH.dashT; p.cd = 26; p.aird = !p.ground; if (i.x) p.face = i.x; if (p.slide) p.face = -p.slide; ev.dash = 1; } if (p.ground) p.aird = false;
+  if (p.dash > 0) { p.dash--; p.vx = p.face * PH.dash; p.vy = 0; if (p.buf > 0 && p.coy > 0) { p.dash = 0; p.vx = p.face * PH.run * 1.35; } } else { if (p.lock <= 0) { if (i.x) { p.vx += (i.x * PH.run - p.vx) * (p.ground ? .28 : .15); p.face = i.x; } else p.vx *= p.ground ? PH.fr : .90; } p.vy = Math.min(PH.maxF, p.vy + PH.g); }
+  p.slide = 0; if (!p.ground && p.vy > 0 && p.dash <= 0) { if (p.hitR && i.x > 0) p.slide = 1; else if (p.hitL && i.x < 0) p.slide = -1; if (p.slide) { p.vy = Math.min(p.vy, PH.wallV); p.wc = 7; p.ws = p.slide; } } p.wc = (p.wc || 0) - 1;
+  if (p.buf > 0 && p.coy > 0) { p.vy = -PH.jump; p.buf = 0; p.coy = 0; p.dash = 0; ev.jump = 1; } else if (p.buf > 0 && p.wc > 0) { p.vy = -PH.wjy; p.vx = -p.ws * PH.wjx; p.face = -p.ws; p.lock = 8; p.buf = 0; p.wc = 0; p.aird = false; ev.wall = p.ws; } if (!i.jump && p.vy < -5 && !p.cutd) { p.vy *= PH.cut; } p.push = i.x; const was = moveBody(L, p); p.push = 0; if (p.slide || p.hitL || p.hitR) { /* keep contact flags for next frame */ } if (p.ground && !was && p.pv > 6) ev.land = p.pv; p.pv = p.vy; return ev;
+}
+export const newBody = (x, y) => ({ x, y, w: PH.w, h: PH.h, vx: 0, vy: 0, face: 1, ground: false, coy: 0, buf: 0, dash: 0, cd: 0, lock: 0, slide: 0, wc: 0, aird: false, hitL: false, hitR: false, pv: 0 });
+export function hazard(L, p) { const c0 = Math.floor((p.x - p.w * .3) / TS), c1 = Math.floor((p.x + p.w * .3) / TS), r0 = Math.floor((p.y - p.h * .6) / TS), r1 = Math.floor((p.y - 2) / TS); for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) { const t = tile(L, c, r); if (t === 3 && p.y > r * TS + 26) return 'spike'; if (t === 4) return 'pool'; } return p.y > L.h + 80 ? 'pit' : null; }
